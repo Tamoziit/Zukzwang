@@ -1,3 +1,97 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  /* ── Fonts ────────────────────────────────── */
+  --font-serif: DMSerifDisplay_400Regular;
+  --font-sans: IBMPlexSans_400Regular;
+  --font-sans-medium: IBMPlexSans_500Medium;
+  --font-sans-semibold: IBMPlexSans_600SemiBold;
+  --font-sans-bold: IBMPlexSans_700Bold;
+
+  /* ── Canvas (Dark Mode) ───────────────────── */
+  --color-paper: #151510; /* warm near-black base */
+  --color-surface: #1e1e18; /* raised card / panel */
+  --color-surface-elevated: #272720; /* elevated surface */
+  --color-underlay: #5e5c52; /* lighter grey neo-brutalist underlay */
+  --color-border: #3c3b32; /* hard separators */
+  --color-border-hard: #f5f0e8; /* crisp editorial border */
+
+  /* ── Ink (Dark Mode) ──────────────────────── */
+  --color-ink: #f5f0e8; /* warm off-white primary text */
+  --color-ink-dim: #b5b1a3; /* secondary / captions */
+  --color-ink-ghost: #767367; /* placeholder / disabled */
+  --color-ink-soft: #dcd7ca; /* softened text */
+  --color-ink-dark: #151510; /* dark ink for bright fills */
+
+  /* ── Forest · Dark Greens ─────────────────── */
+  --color-grove-950: #0b2018;
+  --color-grove-800: #173d28;
+  --color-grove-600: #235a3a;
+  --color-grove-400: #38865a;
+
+  /* ── Sea Greens ───────────────────────────── */
+  --color-sea-700: #1a6857;
+  --color-sea-500: #278e74;
+  --color-sea-300: #43af92;
+
+  /* ── Blue · Abyss ─────────────────────────── */
+  --color-abyss-900: #0b1d32;
+  --color-abyss-700: #153352;
+  --color-abyss-500: #1c4e7a;
+  --color-abyss-300: #2b71b6;
+
+  /* ── Gamboge · Chrome Yellow ──────────────── */
+  --color-gamboge: #c68800;
+  --color-chrome-600: #d99800;
+  --color-chrome-400: #f0aa00;
+  --color-chrome-200: #fac830;
+
+  /* ── Board Warm Light Square ──────────────── */
+  --color-board-light: #ece7db;
+
+  /* ── Semantic Roles ───────────────────────── */
+  --color-brand: var(--color-grove-400);
+  --color-cta: var(--color-abyss-500);
+  --color-accent: var(--color-chrome-400);
+  --color-success: var(--color-sea-300);
+  --color-warning: var(--color-chrome-200);
+  --color-destructive: #c94a3f;
+}
+
+@layer components {
+  .brutal-header {
+    @apply flex-row items-center justify-between border-b-2 border-border bg-surface px-4 py-3;
+  }
+
+  .brutal-panel {
+    @apply border-2 border-border-hard bg-surface px-4 py-3;
+    box-shadow: 4px 4px 0px #0b2018;
+  }
+
+  .brutal-board-frame {
+    @apply self-center border-2 border-border-hard bg-surface p-1;
+    box-shadow: 6px 6px 0px #1a6857;
+  }
+
+  .brutal-btn-chrome {
+    @apply border-2 border-ink-dark bg-chrome-400 px-5 py-3 active:translate-x-[2px] active:translate-y-[2px];
+    box-shadow: 4px 4px 0px #0b2018;
+  }
+
+  .brutal-btn-sea {
+    @apply border-2 border-ink-dark bg-sea-500 px-5 py-3 active:translate-x-[2px] active:translate-y-[2px];
+    box-shadow: 4px 4px 0px #0b2018;
+  }
+
+  .brutal-tag-abyss {
+    @apply border-2 border-ink-dark bg-abyss-500 px-2.5 py-1;
+    box-shadow: 3px 3px 0px #0b2018;
+  }
+
+  .brutal-tag-chrome {
+    @apply border-2 border-ink-dark bg-chrome-400 px-2.5 py-1;
+    box-shadow: 3px 3px 0px #0b2018;
+  }
+}

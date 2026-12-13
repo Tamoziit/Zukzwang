@@ -1,17 +1,31 @@
 import Board from "@/components/Board";
+import BrutalButton from "@/components/BrutalButton";
+import Header from "@/components/Header";
 import useChessGame from "@/hooks/useChessGame";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Index() {
   const g = useChessGame();
 
   return (
-    <SafeAreaView className="flex-1 bg-neutral-900">
-      <View className="flex-1 justify-center gap-4">
-        <Text className="text-center text-lg font-semibold text-white">
-          {g.status}
-        </Text>
+    <SafeAreaView className="flex-1 bg-paper">
+      <Header />
+      <View className="flex-1 justify-center gap-5 px-4">
+        <View className="brutal-panel flex-row items-center justify-between">
+          <View className="flex-1 gap-0.5 pr-3">
+            <Text className="font-sans-bold text-xs uppercase tracking-widest text-abyss-300">
+              Match Status
+            </Text>
+            <Text className="font-serif text-2xl text-ink">{g.status}</Text>
+          </View>
+
+          <View className="brutal-tag-chrome -rotate-2">
+            <Text className="font-sans-bold text-xs uppercase tracking-wider text-ink-dark">
+              Live
+            </Text>
+          </View>
+        </View>
 
         <Board
           fen={g.fen}
@@ -21,16 +35,19 @@ export default function Index() {
           onSquarePress={g.onSquarePress}
         />
 
-        <View className="flex-row justify-center gap-3">
-          {[["Undo", g.undo], ["New game", g.reset]].map(([label, fn]) => (
-            <Pressable
-              key={label as string}
-              onPress={fn as () => void}
-              className="rounded-lg bg-neutral-700 px-5 py-3 active:bg-neutral-600"
-            >
-              <Text className="text-white">{label as string}</Text>
-            </Pressable>
-          ))}
+        <View className="flex-row justify-center gap-4">
+          <BrutalButton
+            label="Undo"
+            onPress={g.undo}
+            variant="chrome"
+            className="flex-1"
+          />
+          <BrutalButton
+            label="New Game"
+            onPress={g.reset}
+            variant="sea"
+            className="flex-1"
+          />
         </View>
       </View>
     </SafeAreaView>

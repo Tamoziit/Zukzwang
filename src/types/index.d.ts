@@ -8,3 +8,12 @@ export type BoardProps = {
     flipped?: boolean;
     onSquarePress: (sq: Square) => void;
 };
+
+export type BrutalButtonVariant = "chrome" | "sea" | "abyss";
+
+export type BrutalButtonProps = {
+    label: string;
+    onPress: () => void;
+    variant?: BrutalButtonVariant;
+    className?: string;
+};
