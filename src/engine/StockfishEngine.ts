@@ -2,12 +2,19 @@ import { UciTransport } from "@/types";
 
 export class StockfishEngine {
     private startPromise: Promise<void> | null = null;
+    private currentElo: number | null = null;
     private tail: Promise<unknown> = Promise.resolve(); // serialises searches
 
     constructor(private t: UciTransport) { }
 
-    start(elo: number) {
-        return (this.startPromise ??= this.boot(elo));
+    async start(elo: number) {
+        await (this.startPromise ??= this.boot(elo));
+        if (this.currentElo !== elo) {
+            this.t.send(`setoption name UCI_Elo value ${elo}`);
+            await this.handshake("isready", "readyok");
+            this.currentElo = elo;
+        }
+        this.newGame();
     }
 
     private async boot(elo: number) {
@@ -16,6 +23,7 @@ export class StockfishEngine {
         this.t.send("setoption name UCI_LimitStrength value true");
         this.t.send(`setoption name UCI_Elo value ${elo}`);
         await this.handshake("isready", "readyok");
+        this.currentElo = elo;
     }
 
     private handshake(cmd: string, expect: string) {

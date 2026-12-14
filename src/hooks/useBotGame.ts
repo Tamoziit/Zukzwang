@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import useChessGame from "./useChessGame"
 import { getEngine } from "@/engine";
-import { BOT } from "@/bots/presets";
+import { BOTS, BotPreset } from "@/bots/presets";
 import { Square } from "chess.js";
 
-const useBotGame = () => {
+const useBotGame = (bot: BotPreset = BOTS[0]) => {
     const g = useChessGame({ humanColor: "w" });
     const [ready, setReady] = useState(false);
     const [thinking, setThinking] = useState(false);
@@ -12,15 +12,17 @@ const useBotGame = () => {
 
     useEffect(() => {
         let alive = true;
+        setReady(false);
+        setError(null);
         getEngine()
-            .start(BOT.elo)
+            .start(bot.elo)
             .then(() => alive && setReady(true))
             .catch((e) => alive && setError(String(e)));
 
         return () => {
             alive = false;
         }
-    }, []);
+    }, [bot.elo]);
 
     // Bot replies on Black's turn
     useEffect(() => {
@@ -30,7 +32,7 @@ const useBotGame = () => {
         setThinking(true);
 
         getEngine()
-            .getBestMove(g.fen, BOT.movetime)
+            .getBestMove(g.fen, bot.movetime)
             .then((uci) => {
                 if (cancelled) return;
 
@@ -48,7 +50,7 @@ const useBotGame = () => {
             getEngine().stop();
             setThinking(false);
         };
-    }, [g.fen, ready]);
+    }, [g.fen, ready, bot.movetime]);
 
     const undo = () => g.undo(g.game.turn() === "w" ? 2 : 1); // back to white's turn
 

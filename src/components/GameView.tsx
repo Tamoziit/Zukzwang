@@ -35,7 +35,7 @@ const GameView = ({ game: g, status, flipped, actions }: GameViewProps) => {
 					onSquarePress={g.onSquarePress}
 				/>
 
-				<View className="flex-row justify-center gap-4">
+				<View className="flex-row items-center justify-center gap-3">
 					{actions.map((a) => (
 						<BrutalButton
 							key={a.label}

@@ -38,10 +38,12 @@ const BrutalButton = ({
       <Pressable
         onPress={onPress}
         disabled={disabled}
-        className={`border-2 border-ink-dark px-5 py-3 active:translate-x-1 active:translate-y-1 ${styles.face}`}
+        className={`border-2 border-ink-dark px-2.5 py-3 active:translate-x-1 active:translate-y-1 ${styles.face}`}
       >
         <Text
-          className={`text-center font-sans-bold text-sm uppercase tracking-wider ${styles.text}`}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          className={`text-center font-sans-bold text-xs uppercase tracking-wider ${styles.text}`}
         >
           {label}
         </Text>
