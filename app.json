@@ -15,7 +15,8 @@
         "backgroundColor": "#5A5D62",
         "foregroundImage": "./assets/icon.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.insanely_tamojit.Zukzwang"
     },
     "web": {
       "output": "server",

@@ -1,0 +1,55 @@
+import { View, Text } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import Board from './Board'
+import BrutalButton from './BrutalButton'
+import Header from './Header'
+import { GameViewProps } from '@/types'
+
+const GameView = ({ game: g, status, flipped, actions }: GameViewProps) => {
+	return (
+		<SafeAreaView edges={["top"]} className="flex-1 bg-paper">
+			<Header />
+			
+			<View className="flex-1 justify-center gap-5 px-4">
+				<View className="brutal-panel flex-row items-center justify-between">
+					<View className="flex-1 gap-0.5 pr-3">
+						<Text className="font-sans-bold text-xs uppercase tracking-widest text-abyss-300">
+							Match Status
+						</Text>
+						<Text className="font-serif text-2xl text-ink">{status}</Text>
+					</View>
+
+					<View className="brutal-tag-chrome -rotate-2">
+						<Text className="font-sans-bold text-xs uppercase tracking-wider text-ink-dark">
+							Live
+						</Text>
+					</View>
+				</View>
+
+				<Board
+					fen={g.fen}
+					selected={g.selected}
+					legalMoves={g.legalMoves}
+					lastMove={g.lastMove}
+					flipped={flipped}
+					onSquarePress={g.onSquarePress}
+				/>
+
+				<View className="flex-row justify-center gap-4">
+					{actions.map((a) => (
+						<BrutalButton
+							key={a.label}
+							label={a.label}
+							onPress={a.onPress}
+							variant={a.variant}
+							disabled={a.disabled}
+							className="flex-1"
+						/>
+					))}
+				</View>
+			</View>
+		</SafeAreaView>
+	)
+}
+
+export default GameView;

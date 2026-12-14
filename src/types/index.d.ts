@@ -1,3 +1,4 @@
+import useChessGame from "@/hooks/useChessGame";
 import { Move, Square } from "chess.js";
 
 export type BoardProps = {
@@ -15,5 +16,27 @@ export type BrutalButtonProps = {
     label: string;
     onPress: () => void;
     variant?: BrutalButtonVariant;
+    disabled?: boolean;
     className?: string;
+};
+
+export interface UciTransport {
+    init(): Promise<void>;
+    send(cmd: string): void;
+    onLine(cb: (line: string) => void): () => void; // returns unsubscribe
+    shutdown(): Promise<void>;
+}
+
+export type Action = {
+    label: string;
+    onPress: () => void;
+    variant?: BrutalButtonVariant;
+    disabled?: boolean;
+};
+
+export type GameViewProps = {
+    game: ReturnType<typeof useChessGame>;
+    status: string;
+    flipped?: boolean;
+    actions: Action[];
 };

@@ -24,15 +24,20 @@ const BrutalButton = ({
   label,
   onPress,
   variant = "chrome",
+  disabled = false,
   className = "",
 }: BrutalButtonProps) => {
   const styles = VARIANT_STYLES[variant];
 
   return (
-    <View className={`relative ${className}`}>
+    <View
+      className={`relative ${className}`}
+      style={disabled ? { opacity: 0.4 } : undefined}
+    >
       <View className="absolute inset-0 translate-x-1 translate-y-1 border-2 border-ink-dark bg-underlay" />
       <Pressable
         onPress={onPress}
+        disabled={disabled}
         className={`border-2 border-ink-dark px-5 py-3 active:translate-x-1 active:translate-y-1 ${styles.face}`}
       >
         <Text

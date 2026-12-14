@@ -1,7 +1,9 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import { Chess, Move, Square } from "chess.js";
+import { Chess, Color, Move, Square } from "chess.js";
 
-const useChessGame = () => {
+type Options = { humanColor?: Color }; // undefined = both sides (pass & play)
+
+const useChessGame = ({ humanColor }: Options = {}) => {
     const game = useRef(new Chess()).current;
     const [fen, setFen] = useState(game.fen());
     const [selected, setSelected] = useState<Square | null>(null);
@@ -42,23 +44,31 @@ const useChessGame = () => {
             }`;
     })();
 
+    const applyMove = useCallback(
+        (m: { from: Square; to: Square; promotion?: string }) => {
+            try {
+                game.move(m);
+            } catch {
+                return false;
+            }
+            setSelected(null);
+            setFen(game.fen());
+            return true;
+        },
+        []
+    );
+
     const onSquarePress = useCallback(
         (sq: Square) => {
             if (game.isGameOver()) return;
+            if (humanColor && game.turn() !== humanColor) return;
 
             if (selected) {
                 const move = legalMoves.find((m) => m.to === sq);
 
                 if (move) {
                     // TODO: promotion picker (auto-queen for now)
-                    game.move({
-                        from: selected,
-                        to: sq,
-                        promotion: "q"
-                    });
-
-                    setSelected(null);
-                    setFen(game.fen());
+                    applyMove({ from: selected, to: sq, promotion: "q" });
                     return;
                 }
             }
@@ -69,17 +79,17 @@ const useChessGame = () => {
         [selected, legalMoves]
     );
 
-    const undo = () => {
-        game.undo();
+    const undo = useCallback((plies = 1) => {
+        for (let i = 0; i < plies; i++) game.undo();
         setSelected(null);
         setFen(game.fen());
-    }
+    }, []);
 
-    const reset = () => {
+    const reset = useCallback(() => {
         game.reset();
         setSelected(null);
         setFen(game.fen());
-    }
+    }, []);
 
     return {
         game,
@@ -89,6 +99,7 @@ const useChessGame = () => {
         lastMove,
         status,
         onSquarePress,
+        applyMove,
         undo,
         reset
     };
