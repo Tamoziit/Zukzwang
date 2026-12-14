@@ -1,14 +1,21 @@
 import { BoardProps } from "@/types";
 import { Chess, Square } from "chess.js";
+import { Image, ImageSource } from "expo-image";
 import { Pressable, Text, useWindowDimensions, View } from "react-native";
 
-const GLYPH: Record<string, string> = {
-  k: "♚\uFE0E",
-  q: "♛\uFE0E",
-  r: "♜\uFE0E",
-  b: "♝\uFE0E",
-  n: "♞\uFE0E",
-  p: "♟\uFE0E",
+const PIECE_IMAGES: Record<string, ImageSource> = {
+  wk: require("@/assets/pieces/wk.png"),
+  wq: require("@/assets/pieces/wq.png"),
+  wr: require("@/assets/pieces/wr.png"),
+  wb: require("@/assets/pieces/wb.png"),
+  wn: require("@/assets/pieces/wn.png"),
+  wp: require("@/assets/pieces/wp.png"),
+  bk: require("@/assets/pieces/bk.png"),
+  bq: require("@/assets/pieces/bq.png"),
+  br: require("@/assets/pieces/br.png"),
+  bb: require("@/assets/pieces/bb.png"),
+  bn: require("@/assets/pieces/bn.png"),
+  bp: require("@/assets/pieces/bp.png"),
 };
 
 const FILES = "abcdefgh";
@@ -56,37 +63,72 @@ const Board = ({
                     }`}
                   >
                     {isLast && (
-                      <View className="absolute inset-0 bg-chrome-400/35" />
+                      <View
+                        pointerEvents="none"
+                        className="absolute inset-0"
+                        style={{ backgroundColor: "rgba(240, 170, 0, 0.35)" }}
+                      />
                     )}
                     {isSelected && (
-                      <View className="absolute inset-0 border-2 border-abyss-300 bg-abyss-300/45" />
+                      <View
+                        pointerEvents="none"
+                        className="absolute inset-0 border-2"
+                        style={{
+                          borderColor: "#2b71b6",
+                          backgroundColor: "rgba(43, 113, 182, 0.45)",
+                        }}
+                      />
                     )}
 
                     {cell && (
+                      <Image
+                        source={PIECE_IMAGES[`${cell.color}${cell.type}`]}
+                        style={{ width: sq * 0.9, height: sq * 0.9 }}
+                        contentFit="contain"
+                      />
+                    )}
+
+                    {c === 0 && (
                       <Text
-                        style={{
-                          fontSize: sq * 0.78,
-                          color: cell.color === "w" ? "#F5F0E8" : "#151510",
-                          textShadowColor:
-                            cell.color === "w" ? "#151510" : "#F5F0E8",
-                          textShadowRadius: 2,
-                        }}
+                        className={`pointer-events-none absolute left-1 top-0.5 font-sans-bold ${
+                          dark ? "text-board-light" : "text-grove-600"
+                        }`}
+                        style={{ fontSize: Math.max(9, sq * 0.2), lineHeight: Math.max(11, sq * 0.22) }}
                       >
-                        {GLYPH[cell.type]}
+                        {rank}
+                      </Text>
+                    )}
+
+                    {r === 7 && (
+                      <Text
+                        className={`pointer-events-none absolute bottom-0.5 right-1 font-sans-bold ${
+                          dark ? "text-board-light" : "text-grove-600"
+                        }`}
+                        style={{ fontSize: Math.max(9, sq * 0.2), lineHeight: Math.max(11, sq * 0.22) }}
+                      >
+                        {FILES[file]}
                       </Text>
                     )}
 
                     {targets.has(name) && (
                       <View
-                        className={
-                          cell
-                            ? "absolute inset-1 border-[3px] border-abyss-300 bg-transparent"
-                            : "absolute border border-ink bg-abyss-500"
-                        }
+                        pointerEvents="none"
+                        className="absolute"
                         style={
                           cell
-                            ? undefined
-                            : { width: sq * 0.26, height: sq * 0.26 }
+                            ? {
+                                width: sq * 0.88,
+                                height: sq * 0.88,
+                                borderRadius: sq * 0.44,
+                                borderWidth: Math.max(3, sq * 0.08),
+                                borderColor: "rgba(21, 21, 16, 0.25)",
+                              }
+                            : {
+                                width: sq * 0.28,
+                                height: sq * 0.28,
+                                borderRadius: sq * 0.14,
+                                backgroundColor: "rgba(21, 21, 16, 0.25)",
+                              }
                         }
                       />
                     )}
