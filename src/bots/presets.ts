@@ -1,56 +1,52 @@
-export type BotPreset = {
-  id: string;
-  name: string;
-  tag: string;
-  elo: number;
-  movetime: number;
-  description: string;
-};
+import { BotPreset } from "@/types";
 
 export const BOTS: BotPreset[] = [
   {
-    id: "why-not",
-    name: "WHY NOT?",
-    tag: "Day-0",
+    id: "groot",
+    name: "Groot",
+    image: require("@/assets/bots/groot.jpg"),
     elo: 100,
     movetime: 150,
-    description: "Just play & try not to blunder the QUEEN.",
+    botLine: "I AM GROOT!",
   },
   {
-    id: "club-novice",
-    name: "Club Novice",
-    tag: "Beginner",
+    id: "captain-america",
+    name: "Captain America",
+    image: require("@/assets/bots/captain-america.jpg"),
     elo: 1350,
     movetime: 200,
-    description: "Natural developing moves with occasional tactical slips.",
+    botLine: "I can do this ALL DAY....!",
   },
   {
-    id: "sharp-tactician",
-    name: "Sharp Tactician",
-    tag: "Intermediate",
+    id: "iron-man",
+    name: "Iron Man",
+    image: require("@/assets/bots/iron-man.jpg"),
     elo: 1700,
     movetime: 300,
-    description: "Spots clean forks and pins while keeping play brisk.",
+    botLine: "Genius, Billionaire, Playboy, Philanthropist!",
   },
   {
-    id: "positional-master",
-    name: "Positional Master",
-    tag: "Advanced",
+    id: "loki",
+    name: "Loki",
+    image: require("@/assets/bots/loki.jpg"),
     elo: 2100,
     movetime: 450,
-    description: "Grinds out structural edges and disciplined endgames.",
+    botLine: "This is my GLORIOUS PURPOSE....",
   },
   {
-    id: "stockfish-2550",
-    name: "Stockfish 2550",
-    tag: "Master",
+    id: "dr-doom",
+    name: "Dr. Doom",
+    image: require("@/assets/bots/dr-doom.jpg"),
     elo: 3100,
     movetime: 600,
-    description: "Relentless calculation and punishing tactical precision.",
+    botLine: "Hell answers to Me! For I AM DOOM...!",
+  },
+  {
+    id: "thor",
+    name: "Rune King Thor",
+    image: require("@/assets/bots/rune-king-thor.jpg"),
+    elo: 3500,
+    movetime: 600,
+    botLine: "All Father's Strength & the Heart of the Greatest Warrior...",
   },
 ];
-
-export const getBotById = (id?: string | string[]): BotPreset => {
-  const key = Array.isArray(id) ? id[0] : id;
-  return BOTS.find((b) => b.id === key) ?? BOTS[0];
-};

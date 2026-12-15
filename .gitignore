@@ -44,3 +44,6 @@ example
 
 .claude
 .github
+
+**__pycache__
+**.db

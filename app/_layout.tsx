@@ -6,6 +6,7 @@ import {
   IBMPlexSans_600SemiBold,
   IBMPlexSans_700Bold,
 } from "@expo-google-fonts/ibm-plex-sans";
+import { ProfileProvider } from "@/profile/ProfileContext";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -34,9 +35,9 @@ export default function RootLayout() {
   }
 
   return (
-    <>
+    <ProfileProvider>
       <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false }} />
-    </>
+    </ProfileProvider>
   );
 }

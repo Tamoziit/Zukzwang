@@ -3,32 +3,48 @@ import { UciTransport } from "@/types";
 export class StockfishEngine {
     private startPromise: Promise<void> | null = null;
     private currentElo: number | null = null;
+    private eloMin = 1320;
+    private eloMax = 3190;
     private tail: Promise<unknown> = Promise.resolve(); // serialises searches
 
     constructor(private t: UciTransport) { }
 
     async start(elo: number) {
-        await (this.startPromise ??= this.boot(elo));
+        await (this.startPromise ??= this.boot());
         if (this.currentElo !== elo) {
-            this.t.send(`setoption name UCI_Elo value ${elo}`);
-            await this.handshake("isready", "readyok");
+            await this.applyStrength(elo);
             this.currentElo = elo;
         }
         this.newGame();
     }
 
-    private async boot(elo: number) {
+    private async boot() {
         await this.t.init();
-        await this.handshake("uci", "uciok");
-        this.t.send("setoption name UCI_LimitStrength value true");
-        this.t.send(`setoption name UCI_Elo value ${elo}`);
-        await this.handshake("isready", "readyok");
-        this.currentElo = elo;
+        await this.handshake("uci", "uciok", (line) => {
+            const match = line.match(
+                /^option name UCI_Elo type spin default \d+ min (\d+) max (\d+)/
+            );
+            if (match) {
+                this.eloMin = Number(match[1]);
+                this.eloMax = Number(match[2]);
+            }
+        });
     }
 
-    private handshake(cmd: string, expect: string) {
+    private async applyStrength(elo: number) {
+        const limitStrength = elo <= this.eloMax;
+        this.t.send(`setoption name UCI_LimitStrength value ${limitStrength}`);
+        if (limitStrength) {
+            const clamped = Math.max(this.eloMin, elo);
+            this.t.send(`setoption name UCI_Elo value ${clamped}`);
+        }
+        await this.handshake("isready", "readyok");
+    }
+
+    private handshake(cmd: string, expect: string, onLine?: (line: string) => void) {
         return new Promise<void>((resolve) => {
             const off = this.t.onLine((line) => {
+                onLine?.(line);
                 if (line === expect) {
                     off();
                     resolve();

@@ -1,6 +1,6 @@
-import { getBotById } from "@/bots/presets";
 import GameView from "@/components/GameView";
 import useBotGame from "@/hooks/useBotGame";
+import { getBotById } from "@/utils/bot.utils";
 import { router, useLocalSearchParams } from "expo-router";
 
 const BotGameScreen = () => {

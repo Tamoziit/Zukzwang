@@ -1,5 +1,6 @@
 import useChessGame from "@/hooks/useChessGame";
 import { Move, Square } from "chess.js";
+import { ImageSource } from "expo-image";
 
 export type BoardProps = {
     fen: string;
@@ -40,3 +41,22 @@ export type GameViewProps = {
     flipped?: boolean;
     actions: Action[];
 };
+
+export type BotPreset = {
+    id: string;
+    name: string;
+    image: ImageSource;
+    elo: number;
+    movetime: number;
+    botLine: string;
+};
+
+export type BotCardProps = {
+    bot: BotPreset;
+    isSelected: boolean;
+    setSelectedBotId: (id: string) => void;
+};
+
+export type BotLineProps = {
+    selectedBot: BotPreset;
+}
