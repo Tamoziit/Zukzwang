@@ -8,6 +8,7 @@ const PROFILE_STORAGE_KEY = "zukzwang.user_profile";
 const DEFAULT_PROFILE: UserProfile = {
   username: "Player",
   avatarId: DEFAULT_AVATAR_ID,
+  elo: 400,
 };
 
 const loadStoredProfile = (): UserProfile => {
@@ -19,6 +20,7 @@ const loadStoredProfile = (): UserProfile => {
     return {
       username: parsed.username?.trim() || DEFAULT_PROFILE.username,
       avatarId: parsed.avatarId || DEFAULT_PROFILE.avatarId,
+      elo: typeof parsed.elo === "number" ? parsed.elo : DEFAULT_PROFILE.elo,
     };
   } catch {
     return DEFAULT_PROFILE;
@@ -38,6 +40,7 @@ export const ProfileProvider = ({ children }: { children: ReactNode }) => {
       const updated: UserProfile = {
         username: next.username !== undefined ? next.username.trim() || DEFAULT_PROFILE.username : prev.username,
         avatarId: next.avatarId ?? prev.avatarId,
+        elo: typeof next.elo === "number" ? next.elo : (prev.elo ?? DEFAULT_PROFILE.elo),
       };
       try {
         Storage.setItemSync(PROFILE_STORAGE_KEY, JSON.stringify(updated));

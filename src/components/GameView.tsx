@@ -3,28 +3,33 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import Board from './Board'
 import BrutalButton from './BrutalButton'
 import Header from './Header'
+import PlayerBanner from './PlayerBanner'
 import { GameViewProps } from '@/types'
 
-const GameView = ({ game: g, status, flipped, actions }: GameViewProps) => {
+const GameView = ({ game: g, status, flipped, rotatePieces, actions, players }: GameViewProps) => {
 	return (
 		<SafeAreaView edges={["top"]} className="flex-1 bg-paper">
 			<Header />
 			
-			<View className="flex-1 justify-center gap-5 px-4">
-				<View className="brutal-panel flex-row items-center justify-between">
-					<View className="flex-1 gap-0.5 pr-3">
-						<Text className="font-sans-bold text-xs uppercase tracking-widest text-abyss-300">
-							Match Status
-						</Text>
-						<Text className="font-serif text-2xl text-ink">{status}</Text>
-					</View>
+			<View className="flex-1 justify-center gap-3 px-4">
+				{players ? (
+					<PlayerBanner {...players.top} />
+				) : (
+					<View className="brutal-panel flex-row items-center justify-between">
+						<View className="flex-1 gap-0.5 pr-3">
+							<Text className="font-sans-bold text-xs uppercase tracking-widest text-abyss-300">
+								Match Status
+							</Text>
+							<Text className="font-serif text-2xl text-ink">{status}</Text>
+						</View>
 
-					<View className="brutal-tag-chrome -rotate-2">
-						<Text className="font-sans-bold text-xs uppercase tracking-wider text-ink-dark">
-							Live
-						</Text>
+						<View className="brutal-tag-chrome -rotate-2">
+							<Text className="font-sans-bold text-xs uppercase tracking-wider text-ink-dark">
+								Live
+							</Text>
+						</View>
 					</View>
-				</View>
+				)}
 
 				<Board
 					fen={g.fen}
@@ -32,10 +37,13 @@ const GameView = ({ game: g, status, flipped, actions }: GameViewProps) => {
 					legalMoves={g.legalMoves}
 					lastMove={g.lastMove}
 					flipped={flipped}
+					rotatePieces={rotatePieces}
 					onSquarePress={g.onSquarePress}
 				/>
 
-				<View className="flex-row items-center justify-center gap-3">
+				{players && <PlayerBanner {...players.bottom} />}
+
+				<View className="flex-row items-center justify-center gap-3 pt-1">
 					{actions.map((a) => (
 						<BrutalButton
 							key={a.label}

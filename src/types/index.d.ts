@@ -12,6 +12,7 @@ export type BoardProps = {
     legalMoves: Move[];
     lastMove: Move | null;
     flipped?: boolean;
+    rotatePieces?: boolean;
     onSquarePress: (sq: Square) => void;
 };
 
@@ -39,11 +40,36 @@ export type Action = {
     disabled?: boolean;
 };
 
+export type PlayerInfo = {
+    name: string;
+    elo: number;
+    avatar: ImageSource;
+    active?: boolean;
+};
+
 export type GameViewProps = {
     game: ReturnType<typeof useChessGame>;
-    status: string;
+    status?: string;
     flipped?: boolean;
+    rotatePieces?: boolean;
     actions: Action[];
+    players?: {
+        top: PlayerInfo;
+        bottom: PlayerInfo;
+    };
+};
+
+export type ResultOutcome = "win" | "loss" | "draw";
+
+export type ResultModalProps = {
+    visible: boolean;
+    outcome: ResultOutcome;
+    title: string;
+    reason: string;
+    player: PlayerInfo;
+    opponent: PlayerInfo;
+    onNewGame: () => void;
+    onClose: () => void;
 };
 
 export type BotPreset = {
@@ -70,6 +96,7 @@ export type BotLineProps = {
 export type UserProfile = {
     username: string;
     avatarId: string;
+    elo?: number;
 };
 
 export type ProfileContextValue = {

@@ -26,6 +26,7 @@ const Board = ({
   legalMoves,
   lastMove,
   flipped = false,
+  rotatePieces = false,
   onSquarePress,
 }: BoardProps) => {
   const { width } = useWindowDimensions();
@@ -83,7 +84,11 @@ const Board = ({
                     {cell && (
                       <Image
                         source={PIECE_IMAGES[`${cell.color}${cell.type}`]}
-                        style={{ width: sq * 0.9, height: sq * 0.9 }}
+                        style={{
+                          width: sq * 0.9,
+                          height: sq * 0.9,
+                          transform: [{ rotate: rotatePieces ? "180deg" : "0deg" }],
+                        }}
                         contentFit="contain"
                       />
                     )}
