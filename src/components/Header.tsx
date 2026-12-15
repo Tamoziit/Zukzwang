@@ -1,12 +1,9 @@
-import { getAvatarSource } from "@/profile/avatars";
-import { useProfile } from "@/profile/ProfileContext";
+import { useProfile } from "@/context/ProfileContext";
+import { HeaderProps } from "@/types";
+import { getAvatarSource } from "@/utils/profile.utils";
 import { Image } from "expo-image";
 import { Href, router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
-
-type HeaderProps = {
-  title?: string;
-};
 
 const Header = ({ title = "ZUKZWANG" }: HeaderProps) => {
   const { profile } = useProfile();

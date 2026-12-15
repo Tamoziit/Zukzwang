@@ -1,6 +1,8 @@
 import BrutalButton from "@/components/BrutalButton";
-import { AVATAR_OPTIONS, getAvatarSource } from "@/profile/avatars";
-import { useProfile } from "@/profile/ProfileContext";
+import PressableAvatar from "@/components/profile/PressableAvatar";
+import { AVATAR_OPTIONS } from "@/constants/avatars";
+import { useProfile } from "@/context/ProfileContext";
+import { getAvatarSource } from "@/utils/profile.utils";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -93,38 +95,15 @@ const ProfileScreen = () => {
             </Text>
 
             <View className="flex-row flex-wrap gap-3">
-              {AVATAR_OPTIONS.map((item) => {
-                const isSelected = item.id === avatarId;
+              {AVATAR_OPTIONS.map((avatar) => {
+                const isSelected = avatar.id === avatarId;
                 return (
-                  <Pressable
-                    key={item.id}
-                    onPress={() => setAvatarId(item.id)}
-                    className={`w-[30.5%] items-center gap-1.5 border-2 p-2 active:translate-x-[1px] active:translate-y-[1px] ${
-                      isSelected
-                        ? "border-chrome-400 bg-surface-elevated"
-                        : "border-border-hard bg-surface"
-                    }`}
-                  >
-                    <View
-                      className={`aspect-square w-full overflow-hidden rounded-full border-2 ${
-                        isSelected ? "border-chrome-400" : "border-border-hard"
-                      }`}
-                    >
-                      <Image
-                        source={item.source}
-                        style={{ width: "100%", height: "100%" }}
-                        contentFit="cover"
-                      />
-                    </View>
-                    <Text
-                      numberOfLines={1}
-                      className={`font-sans-bold text-[11px] uppercase tracking-wider ${
-                        isSelected ? "text-chrome-400" : "text-ink-dim"
-                      }`}
-                    >
-                      {item.label}
-                    </Text>
-                  </Pressable>
+                  <PressableAvatar
+                    key={avatar.id}
+                    avatar={avatar}
+                    isSelected={isSelected}
+                    setAvatarId={setAvatarId}
+                  />
                 );
               })}
             </View>

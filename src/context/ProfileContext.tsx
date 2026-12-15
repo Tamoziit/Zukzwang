@@ -1,22 +1,13 @@
+import { ProfileContextValue, UserProfile } from "@/types";
 import Storage from "expo-sqlite/kv-store";
 import { createContext, ReactNode, useContext, useState } from "react";
-import { DEFAULT_AVATAR_ID } from "./avatars";
+import { DEFAULT_AVATAR_ID } from "../constants/avatars";
 
 const PROFILE_STORAGE_KEY = "zukzwang.user_profile";
-
-export type UserProfile = {
-  username: string;
-  avatarId: string;
-};
 
 const DEFAULT_PROFILE: UserProfile = {
   username: "Player",
   avatarId: DEFAULT_AVATAR_ID,
-};
-
-type ProfileContextValue = {
-  profile: UserProfile;
-  updateProfile: (next: Partial<UserProfile>) => void;
 };
 
 const loadStoredProfile = (): UserProfile => {
@@ -24,6 +15,7 @@ const loadStoredProfile = (): UserProfile => {
     const raw = Storage.getItemSync(PROFILE_STORAGE_KEY);
     if (!raw) return DEFAULT_PROFILE;
     const parsed = JSON.parse(raw) as Partial<UserProfile>;
+
     return {
       username: parsed.username?.trim() || DEFAULT_PROFILE.username,
       avatarId: parsed.avatarId || DEFAULT_PROFILE.avatarId,

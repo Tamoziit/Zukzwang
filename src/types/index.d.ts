@@ -2,6 +2,10 @@ import useChessGame from "@/hooks/useChessGame";
 import { Move, Square } from "chess.js";
 import { ImageSource } from "expo-image";
 
+export type HeaderProps = {
+    title?: string;
+};
+
 export type BoardProps = {
     fen: string;
     selected: Square | null;
@@ -26,7 +30,7 @@ export interface UciTransport {
     send(cmd: string): void;
     onLine(cb: (line: string) => void): () => void; // returns unsubscribe
     shutdown(): Promise<void>;
-}
+};
 
 export type Action = {
     label: string;
@@ -48,6 +52,8 @@ export type BotPreset = {
     image: ImageSource;
     elo: number;
     movetime: number;
+    depth?: number;
+    blunderChance?: number;
     botLine: string;
 };
 
@@ -59,4 +65,26 @@ export type BotCardProps = {
 
 export type BotLineProps = {
     selectedBot: BotPreset;
-}
+};
+
+export type UserProfile = {
+    username: string;
+    avatarId: string;
+};
+
+export type ProfileContextValue = {
+    profile: UserProfile;
+    updateProfile: (next: Partial<UserProfile>) => void;
+};
+
+export type AvatarOption = {
+    id: string;
+    label: string;
+    source: ImageSource;
+};
+
+export type PressableAvatarProps = {
+    avatar: AvatarOption;
+    isSelected: boolean;
+    setAvatarId: (id: string) => void;
+};

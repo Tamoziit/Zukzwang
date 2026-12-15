@@ -1,4 +1,4 @@
-import "../global.css";
+import { ProfileProvider } from "@/context/ProfileContext";
 import { DMSerifDisplay_400Regular } from "@expo-google-fonts/dm-serif-display";
 import {
   IBMPlexSans_400Regular,
@@ -6,12 +6,12 @@ import {
   IBMPlexSans_600SemiBold,
   IBMPlexSans_700Bold,
 } from "@expo-google-fonts/ibm-plex-sans";
-import { ProfileProvider } from "@/profile/ProfileContext";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import "../global.css";
 
 SplashScreen.preventAutoHideAsync();
 

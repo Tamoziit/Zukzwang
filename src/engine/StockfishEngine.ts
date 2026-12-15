@@ -1,5 +1,10 @@
 import { UciTransport } from "@/types";
 
+export type SearchOptions = {
+    movetimeMs: number;
+    depth?: number;
+};
+
 export class StockfishEngine {
     private startPromise: Promise<void> | null = null;
     private currentElo: number | null = null;
@@ -20,15 +25,7 @@ export class StockfishEngine {
 
     private async boot() {
         await this.t.init();
-        await this.handshake("uci", "uciok", (line) => {
-            const match = line.match(
-                /^option name UCI_Elo type spin default \d+ min (\d+) max (\d+)/
-            );
-            if (match) {
-                this.eloMin = Number(match[1]);
-                this.eloMax = Number(match[2]);
-            }
-        });
+        await this.handshake("uci", "uciok");
     }
 
     private async applyStrength(elo: number) {
@@ -41,10 +38,9 @@ export class StockfishEngine {
         await this.handshake("isready", "readyok");
     }
 
-    private handshake(cmd: string, expect: string, onLine?: (line: string) => void) {
+    private handshake(cmd: string, expect: string) {
         return new Promise<void>((resolve) => {
             const off = this.t.onLine((line) => {
-                onLine?.(line);
                 if (line === expect) {
                     off();
                     resolve();
@@ -56,19 +52,25 @@ export class StockfishEngine {
     }
 
     /** Resolves with a UCI move like "e7e5" or "e7e8q". */
-    getBestMove(fen: string, movetimeMs: number): Promise<string> {
+    getBestMove(fen: string, opts: SearchOptions): Promise<string> {
+        const { movetimeMs, depth } = opts;
+
         const run = () =>
             new Promise<string>((resolve, reject) => {
                 const off = this.t.onLine((line) => {
                     if (!line.startsWith("bestmove")) return;
                     off();
 
-                    const mv = line.split(" ")[1];
-                    mv && mv !== "(none)" ? resolve(mv) : reject(new Error("no legal move"));
+                    const best = line.split(" ")[1];
+                    best && best !== "(none)"
+                        ? resolve(best)
+                        : reject(new Error("no legal move"));
                 });
 
                 this.t.send(`position fen ${fen}`);
-                this.t.send(`go movetime ${movetimeMs}`)
+                this.t.send(
+                    depth !== undefined ? `go depth ${depth}` : `go movetime ${movetimeMs}`
+                );
             });
 
         const p = this.tail.then(run, run);

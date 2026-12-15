@@ -7,6 +7,7 @@ export const BOTS: BotPreset[] = [
     image: require("@/assets/bots/groot.jpg"),
     elo: 100,
     movetime: 150,
+    depth: 1,
     botLine: "I AM GROOT!",
   },
   {
@@ -14,7 +15,7 @@ export const BOTS: BotPreset[] = [
     name: "Captain America",
     image: require("@/assets/bots/captain-america.jpg"),
     elo: 1350,
-    movetime: 200,
+    movetime: 250,
     botLine: "I can do this ALL DAY....!",
   },
   {
@@ -22,7 +23,7 @@ export const BOTS: BotPreset[] = [
     name: "Iron Man",
     image: require("@/assets/bots/iron-man.jpg"),
     elo: 1700,
-    movetime: 300,
+    movetime: 400,
     botLine: "Genius, Billionaire, Playboy, Philanthropist!",
   },
   {
@@ -30,15 +31,15 @@ export const BOTS: BotPreset[] = [
     name: "Loki",
     image: require("@/assets/bots/loki.jpg"),
     elo: 2100,
-    movetime: 450,
+    movetime: 600,
     botLine: "This is my GLORIOUS PURPOSE....",
   },
   {
     id: "dr-doom",
     name: "Dr. Doom",
     image: require("@/assets/bots/dr-doom.jpg"),
-    elo: 3100,
-    movetime: 600,
+    elo: 2950,
+    movetime: 800,
     botLine: "Hell answers to Me! For I AM DOOM...!",
   },
   {
@@ -46,7 +47,7 @@ export const BOTS: BotPreset[] = [
     name: "Rune King Thor",
     image: require("@/assets/bots/rune-king-thor.jpg"),
     elo: 3500,
-    movetime: 600,
+    movetime: 1200,
     botLine: "All Father's Strength & the Heart of the Greatest Warrior...",
   },
 ];
