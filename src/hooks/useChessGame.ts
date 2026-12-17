@@ -96,6 +96,46 @@ const useChessGame = ({ humanColor }: Options = {}) => {
         [selected, legalMoves]
     );
 
+    const canDragSquare = useCallback(
+        (sq: Square) => {
+            if (game.isGameOver()) return false;
+            if (humanColor && game.turn() !== humanColor) return false;
+            const piece = game.get(sq);
+            return Boolean(piece && piece.color === game.turn());
+        },
+        [humanColor]
+    );
+
+    const onPieceDragStart = useCallback(
+        (sq: Square) => {
+            if (!canDragSquare(sq)) return false;
+            setSelected(sq);
+            return true;
+        },
+        [canDragSquare]
+    );
+
+    const onPieceDrop = useCallback(
+        (from: Square, to: Square) => {
+            if (game.isGameOver()) return false;
+            if (humanColor && game.turn() !== humanColor) return false;
+            if (from === to) return false;
+
+            const isLegal = game
+                .moves({ square: from, verbose: true })
+                .some((m) => m.to === to);
+
+            if (!isLegal) {
+                setSelected(null);
+                return false;
+            }
+
+            // TODO: promotion picker (auto-queen for now)
+            return applyMove({ from, to, promotion: "q" });
+        },
+        [humanColor, applyMove]
+    );
+
     const undo = useCallback((plies = 1) => {
         for (let i = 0; i < plies; i++) game.undo();
         syncState();
@@ -118,6 +158,9 @@ const useChessGame = ({ humanColor }: Options = {}) => {
         gameResult,
         material,
         onSquarePress,
+        canDragSquare,
+        onPieceDragStart,
+        onPieceDrop,
         applyMove,
         undo,
         reset

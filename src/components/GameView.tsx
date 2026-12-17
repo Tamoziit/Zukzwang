@@ -39,6 +39,9 @@ const GameView = ({ game: g, status, flipped, rotatePieces, actions, players }: 
 					flipped={flipped}
 					rotatePieces={rotatePieces}
 					onSquarePress={g.onSquarePress}
+					canDragSquare={g.canDragSquare}
+					onPieceDragStart={g.onPieceDragStart}
+					onPieceDrop={g.onPieceDrop}
 				/>
 
 				{players && <PlayerBanner {...players.bottom} />}

@@ -1,10 +1,13 @@
 import { PIECE_IMAGES } from "@/constants/pieces";
+import { useBoardDrag } from "@/hooks/useBoardDrag";
 import { BoardProps } from "@/types";
+import { FILES } from "@/utils/board.utils";
 import { Chess, Square } from "chess.js";
 import { Image } from "expo-image";
-import { Pressable, Text, useWindowDimensions, View } from "react-native";
-
-const FILES = "abcdefgh";
+import { useMemo } from "react";
+import { Text, useWindowDimensions, View } from "react-native";
+import { GestureDetector } from "react-native-gesture-handler";
+import Animated from "react-native-reanimated";
 
 const Board = ({
   fen,
@@ -14,41 +17,62 @@ const Board = ({
   flipped = false,
   rotatePieces = false,
   onSquarePress,
+  canDragSquare,
+  onPieceDragStart,
+  onPieceDrop,
 }: BoardProps) => {
   const { width } = useWindowDimensions();
   const size = Math.floor(Math.min(width - 32, 520) / 8) * 8;
   const sq = size / 8;
 
-  const rows = new Chess(fen).board();
-  const ranks = flipped ? [...rows].reverse() : rows;
-  const targets = new Set(legalMoves.map((m) => m.to));
+  const rows = useMemo(() => new Chess(fen).board(), [fen]);
+  const ranks = useMemo(
+    () => (flipped ? [...rows].reverse() : rows),
+    [rows, flipped]
+  );
+  const targets = useMemo(
+    () => new Set(legalMoves.map((m) => m.to)),
+    [legalMoves]
+  );
+
+  const { gesture, dragging, floatingStyle, hoverStyle } = useBoardDrag({
+    sq,
+    flipped,
+    rotatePieces,
+    rows,
+    onSquarePress,
+    canDragSquare,
+    onPieceDragStart,
+    onPieceDrop,
+  });
 
   return (
     <View className="brutal-board-frame">
-      <View style={{ width: size, height: size }}>
-        {ranks.map((row, r) => {
-          const cells = flipped ? [...row].reverse() : row;
+      <GestureDetector gesture={gesture}>
+        <View style={{ width: size, height: size }}>
+          {ranks.map((row, r) => {
+            const cells = flipped ? [...row].reverse() : row;
 
-          return (
-            <View key={r} className="flex-row">
-              {cells.map((cell, c) => {
-                const file = flipped ? 7 - c : c;
-                const rank = flipped ? r + 1 : 8 - r;
-                const name = `${FILES[file]}${rank}` as Square;
-                const dark = (file + rank) % 2 === 1;
-                const isLast =
-                  lastMove?.from === name || lastMove?.to === name;
-                const isSelected = selected === name;
+            return (
+              <View key={r} className="flex-row">
+                {cells.map((cell, c) => {
+                  const file = flipped ? 7 - c : c;
+                  const rank = flipped ? r + 1 : 8 - r;
+                  const name = `${FILES[file]}${rank}` as Square;
+                  const dark = (file + rank) % 2 === 1;
+                  const isLast =
+                    lastMove?.from === name || lastMove?.to === name;
+                  const isSelected = selected === name;
+                  const isDraggedOrigin = dragging?.from === name;
 
-                return (
-                  <Pressable
-                    key={name}
-                    onPress={() => onSquarePress(name)}
-                    style={{ width: sq, height: sq }}
-                    className={`items-center justify-center ${
-                      dark ? "bg-grove-600" : "bg-board-light"
-                    }`}
-                  >
+                  return (
+                    <View
+                      key={name}
+                      style={{ width: sq, height: sq }}
+                      className={`items-center justify-center ${
+                        dark ? "bg-grove-600" : "bg-board-light"
+                      }`}
+                    >
                     {isLast && (
                       <View
                         pointerEvents="none"
@@ -70,9 +94,11 @@ const Board = ({
                     {cell && (
                       <Image
                         source={PIECE_IMAGES[`${cell.color}${cell.type}`]}
+                        transition={0}
                         style={{
                           width: sq * 0.9,
                           height: sq * 0.9,
+                          opacity: isDraggedOrigin ? 0 : 1,
                           transform: [{ rotate: rotatePieces ? "180deg" : "0deg" }],
                         }}
                         contentFit="contain"
@@ -123,13 +149,28 @@ const Board = ({
                         }
                       />
                     )}
-                  </Pressable>
-                );
-              })}
-            </View>
-          );
-        })}
-      </View>
+                    </View>
+                  );
+                })}
+              </View>
+            );
+          })}
+
+          {dragging && (
+            <>
+              <Animated.View pointerEvents="none" style={hoverStyle} />
+              <Animated.View pointerEvents="none" style={floatingStyle}>
+                <Image
+                  source={PIECE_IMAGES[dragging.pieceKey]}
+                  transition={0}
+                  style={{ width: "100%", height: "100%" }}
+                  contentFit="contain"
+                />
+              </Animated.View>
+            </>
+          )}
+        </View>
+      </GestureDetector>
     </View>
   );
 };

@@ -1,5 +1,5 @@
 import useChessGame from "@/hooks/useChessGame";
-import { Color, Move, Square } from "chess.js";
+import { Chess, Color, Move, Square } from "chess.js";
 import { ImageSource } from "expo-image";
 
 export type HeaderProps = {
@@ -14,6 +14,9 @@ export type BoardProps = {
     flipped?: boolean;
     rotatePieces?: boolean;
     onSquarePress: (sq: Square) => void;
+    canDragSquare?: (sq: Square) => boolean;
+    onPieceDragStart?: (sq: Square) => boolean;
+    onPieceDrop?: (from: Square, to: Square) => boolean;
 };
 
 export type BrutalButtonVariant = "chrome" | "sea" | "abyss";
@@ -153,4 +156,17 @@ export type PressableAvatarProps = {
     avatar: AvatarOption;
     isSelected: boolean;
     setAvatarId: (id: string) => void;
+};
+
+export type BoardGrid = ReturnType<Chess["board"]>;
+
+export type UseBoardDragOptions = {
+    sq: number;
+    flipped: boolean;
+    rotatePieces: boolean;
+    rows: BoardGrid;
+    onSquarePress: (sq: Square) => void;
+    canDragSquare?: (sq: Square) => boolean;
+    onPieceDragStart?: (sq: Square) => boolean;
+    onPieceDrop?: (from: Square, to: Square) => boolean;
 };
