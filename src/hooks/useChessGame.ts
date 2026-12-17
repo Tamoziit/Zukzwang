@@ -1,27 +1,9 @@
+import { GameResult, MaterialState, Options } from "@/types";
+import { computeMaterialState } from "@/utils/material.util";
+import { computeGameResult } from "@/utils/result.utils";
+import { Chess, Color, Move, Square } from "chess.js";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Vibration } from "react-native";
-import { Chess, Color, Move, Square } from "chess.js";
-
-type Options = { humanColor?: Color }; // undefined = both sides (pass & play)
-
-export type GameResult =
-    | { type: "checkmate"; winner: Color }
-    | { type: "stalemate" | "repetition" | "insufficient" | "draw"; winner: null }
-    | null;
-
-const computeGameResult = (game: Chess): GameResult => {
-    if (!game.isGameOver()) return null;
-    if (game.isCheckmate()) {
-        return {
-            type: "checkmate",
-            winner: game.turn() === "w" ? "b" : "w",
-        };
-    }
-    if (game.isStalemate()) return { type: "stalemate", winner: null };
-    if (game.isThreefoldRepetition()) return { type: "repetition", winner: null };
-    if (game.isInsufficientMaterial()) return { type: "insufficient", winner: null };
-    return { type: "draw", winner: null };
-};
 
 const useChessGame = ({ humanColor }: Options = {}) => {
     const game = useRef(new Chess()).current;
@@ -29,6 +11,7 @@ const useChessGame = ({ humanColor }: Options = {}) => {
     const [turn, setTurn] = useState<Color>(game.turn());
     const [lastMove, setLastMove] = useState<Move | null>(null);
     const [gameResult, setGameResult] = useState<GameResult>(null);
+    const [material, setMaterial] = useState<MaterialState>(() => computeMaterialState(game));
     const [selected, setSelected] = useState<Square | null>(null);
 
     const legalMoves = useMemo<Move[]>(
@@ -47,6 +30,7 @@ const useChessGame = ({ humanColor }: Options = {}) => {
         const hist = game.history({ verbose: true });
         setLastMove(hist[hist.length - 1] ?? null);
         setGameResult(computeGameResult(game));
+        setMaterial(computeMaterialState(game));
         setSelected(null);
     }, []);
 
@@ -132,6 +116,7 @@ const useChessGame = ({ humanColor }: Options = {}) => {
         status,
         isGameOver,
         gameResult,
+        material,
         onSquarePress,
         applyMove,
         undo,

@@ -1,22 +1,8 @@
+import { PIECE_IMAGES } from "@/constants/pieces";
 import { BoardProps } from "@/types";
 import { Chess, Square } from "chess.js";
-import { Image, ImageSource } from "expo-image";
+import { Image } from "expo-image";
 import { Pressable, Text, useWindowDimensions, View } from "react-native";
-
-const PIECE_IMAGES: Record<string, ImageSource> = {
-  wk: require("@/assets/pieces/wk.png"),
-  wq: require("@/assets/pieces/wq.png"),
-  wr: require("@/assets/pieces/wr.png"),
-  wb: require("@/assets/pieces/wb.png"),
-  wn: require("@/assets/pieces/wn.png"),
-  wp: require("@/assets/pieces/wp.png"),
-  bk: require("@/assets/pieces/bk.png"),
-  bq: require("@/assets/pieces/bq.png"),
-  br: require("@/assets/pieces/br.png"),
-  bb: require("@/assets/pieces/bb.png"),
-  bn: require("@/assets/pieces/bn.png"),
-  bp: require("@/assets/pieces/bp.png"),
-};
 
 const FILES = "abcdefgh";
 

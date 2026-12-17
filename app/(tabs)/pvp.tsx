@@ -3,45 +3,14 @@ import ResultModal from "@/components/ResultModal";
 import { AVATAR_OPTIONS } from "@/constants/avatars";
 import { useProfile } from "@/context/ProfileContext";
 import useChessGame from "@/hooks/useChessGame";
-import { ResultOutcome } from "@/types";
 import { getAvatarSource } from "@/utils/profile.utils";
+import { formatGameResult } from "@/utils/result.utils";
 import { useEffect, useState } from "react";
 
 const pickOpponentAvatar = (excludeId: string) => {
   const pool = AVATAR_OPTIONS.filter((a) => a.id !== excludeId);
   const list = pool.length > 0 ? pool : AVATAR_OPTIONS;
   return list[Math.floor(Math.random() * list.length)].source;
-};
-
-const formatPvpResult = (
-  gameResult: ReturnType<typeof useChessGame>["gameResult"],
-  whiteName: string,
-  blackName: string
-): {
-  outcome: ResultOutcome;
-  title: string;
-  reason: string;
-} | null => {
-  if (!gameResult) return null;
-
-  if (gameResult.type === "checkmate") {
-    const winnerName = gameResult.winner === "w" ? whiteName : blackName;
-    return {
-      outcome: "win",
-      title: `${winnerName} Wins!`,
-      reason: "By checkmate",
-    };
-  }
-  if (gameResult.type === "stalemate") {
-    return { outcome: "draw", title: "Draw", reason: "By stalemate" };
-  }
-  if (gameResult.type === "repetition") {
-    return { outcome: "draw", title: "Draw", reason: "By threefold repetition" };
-  }
-  if (gameResult.type === "insufficient") {
-    return { outcome: "draw", title: "Draw", reason: "Insufficient material" };
-  }
-  return { outcome: "draw", title: "Draw", reason: "By 50-move rule or agreement" };
 };
 
 const PvpScreen = () => {
@@ -62,6 +31,7 @@ const PvpScreen = () => {
     elo: profile.elo ?? 400,
     avatar: getAvatarSource(profile.avatarId),
     active: !g.isGameOver && g.turn === "w",
+    material: g.material.w,
   };
 
   const blackPlayer = {
@@ -69,9 +39,14 @@ const PvpScreen = () => {
     elo: 400,
     avatar: opponentAvatar,
     active: !g.isGameOver && g.turn === "b",
+    material: g.material.b,
   };
 
-  const result = formatPvpResult(g.gameResult, whitePlayer.name, blackPlayer.name);
+  const result = formatGameResult(g.gameResult, {
+    mode: "pvp",
+    whiteName: whitePlayer.name,
+    blackName: blackPlayer.name,
+  });
 
   return (
     <>

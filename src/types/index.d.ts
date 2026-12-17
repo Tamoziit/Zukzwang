@@ -1,5 +1,5 @@
 import useChessGame from "@/hooks/useChessGame";
-import { Move, Square } from "chess.js";
+import { Color, Move, Square } from "chess.js";
 import { ImageSource } from "expo-image";
 
 export type HeaderProps = {
@@ -40,11 +40,24 @@ export type Action = {
     disabled?: boolean;
 };
 
+export type CapturedPieceType = "p" | "b" | "n" | "r" | "q";
+
+export type PlayerMaterial = {
+    /** Color of the captured pieces displayed under this player (opponent's color). */
+    capturedColor: Color;
+    counts: Record<CapturedPieceType, number>;
+    /** Positive material lead on the board (0 if behind or equal). */
+    advantage: number;
+};
+
+export type MaterialState = Record<Color, PlayerMaterial>;
+
 export type PlayerInfo = {
     name: string;
     elo: number;
     avatar: ImageSource;
     active?: boolean;
+    material?: PlayerMaterial;
 };
 
 export type GameViewProps = {
@@ -59,6 +72,9 @@ export type GameViewProps = {
     };
 };
 
+export type Options = { humanColor?: Color }; // undefined = both sides (pass & play)
+
+
 export type ResultOutcome = "win" | "loss" | "draw";
 
 export type ResultModalProps = {
@@ -71,6 +87,29 @@ export type ResultModalProps = {
     onNewGame: () => void;
     onClose: () => void;
 };
+
+export type GameResult =
+    { type: "checkmate"; winner: Color }
+    | { type: "stalemate" | "repetition" | "insufficient" | "draw"; winner: null }
+    | null;
+
+export type FormattedResult = {
+    outcome: ResultOutcome;
+    title: string;
+    reason: string;
+};
+
+export type FormatResultOptions =
+    | {
+        mode: "bot";
+        botName: string;
+        humanColor?: Color;
+    }
+    | {
+        mode: "pvp";
+        whiteName: string;
+        blackName: string;
+    };
 
 export type BotPreset = {
     id: string;

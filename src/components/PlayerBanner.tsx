@@ -1,8 +1,15 @@
+import { PIECE_IMAGES, PIECE_ORDER } from "@/constants/pieces";
 import { PlayerInfo } from "@/types";
 import { Image } from "expo-image";
 import { Text, View } from "react-native";
 
-const PlayerBanner = ({ name, elo, avatar, active = false }: PlayerInfo) => {
+const PlayerBanner = ({
+  name,
+  elo,
+  avatar,
+  active = false,
+  material,
+}: PlayerInfo) => {
   return (
     <View
       className={`flex-row items-center justify-between border-2 px-3 py-2 ${
@@ -24,12 +31,62 @@ const PlayerBanner = ({ name, elo, avatar, active = false }: PlayerInfo) => {
           />
         </View>
 
-        <Text
-          numberOfLines={1}
-          className="flex-1 font-serif text-xl text-ink"
-        >
-          {name}
-        </Text>
+        <View className="flex-1 justify-center">
+          <Text
+            numberOfLines={1}
+            className="font-serif text-xl leading-tight text-ink"
+          >
+            {name}
+          </Text>
+
+          {material &&
+          (PIECE_ORDER.some((type) => material.counts[type] > 0) ||
+            material.advantage > 0) ? (
+            <View
+              className="mt-0.5 min-h-[18px] flex-row flex-wrap items-center"
+              style={{ marginLeft: -4 }}
+            >
+              {(() => {
+                const groups = PIECE_ORDER.filter(
+                  (type) => material.counts[type] > 0
+                );
+                return groups.map((type, groupIdx) => {
+                  const count = material.counts[type];
+                  return (
+                    <View
+                      key={type}
+                      className="flex-row items-center"
+                      style={{ marginLeft: groupIdx === 0 ? 0 : -4 }}
+                    >
+                      {Array.from({ length: count }).map((_, idx) => (
+                        <Image
+                          key={idx}
+                          source={
+                            PIECE_IMAGES[`${material.capturedColor}${type}`]
+                          }
+                          style={{
+                            width: 18,
+                            height: 18,
+                            marginLeft: idx === 0 ? 0 : -11,
+                          }}
+                          contentFit="contain"
+                        />
+                      ))}
+                    </View>
+                  );
+                });
+              })()}
+
+              {material.advantage > 0 && (
+                <Text className="ml-0.5 font-sans-semibold text-xs text-ink-dim">
+                  +{material.advantage}
+                </Text>
+              )}
+            </View>
+          ) : (
+            <View className="mt-0.5 min-h-[18px]" />
+          )}
+        </View>
       </View>
 
       <View className="brutal-tag-chrome -rotate-2">

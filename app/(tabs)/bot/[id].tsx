@@ -2,38 +2,11 @@ import GameView from "@/components/GameView";
 import ResultModal from "@/components/ResultModal";
 import { useProfile } from "@/context/ProfileContext";
 import useBotGame from "@/hooks/useBotGame";
-import { ResultOutcome } from "@/types";
 import { getBotById } from "@/utils/bot.utils";
 import { getAvatarSource } from "@/utils/profile.utils";
+import { formatGameResult } from "@/utils/result.utils";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-
-const formatGameResult = (
-  gameResult: ReturnType<typeof useBotGame>["gameResult"],
-  botName: string
-): {
-  outcome: ResultOutcome;
-  title: string;
-  reason: string;
-} | null => {
-  if (!gameResult) return null;
-
-  if (gameResult.type === "checkmate") {
-    return gameResult.winner === "w"
-      ? { outcome: "win", title: "You Won!", reason: `Checkmate against ${botName}` }
-      : { outcome: "loss", title: "You Lost", reason: `${botName} won by checkmate` };
-  }
-  if (gameResult.type === "stalemate") {
-    return { outcome: "draw", title: "Draw", reason: "By stalemate" };
-  }
-  if (gameResult.type === "repetition") {
-    return { outcome: "draw", title: "Draw", reason: "By threefold repetition" };
-  }
-  if (gameResult.type === "insufficient") {
-    return { outcome: "draw", title: "Draw", reason: "Insufficient material" };
-  }
-  return { outcome: "draw", title: "Draw", reason: "By 50-move rule or agreement" };
-};
 
 const BotGameScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -55,6 +28,7 @@ const BotGameScreen = () => {
     elo: preset.elo,
     avatar: preset.image,
     active: b.thinking && !isGameOver,
+    material: b.material.b,
   };
 
   const humanPlayer = {
@@ -62,9 +36,13 @@ const BotGameScreen = () => {
     elo: profile.elo ?? 400,
     avatar: getAvatarSource(profile.avatarId),
     active: b.ready && !b.thinking && !isGameOver,
+    material: b.material.w,
   };
 
-  const result = formatGameResult(b.gameResult, preset.name);
+  const result = formatGameResult(b.gameResult, {
+    mode: "bot",
+    botName: preset.name,
+  });
 
   return (
     <>

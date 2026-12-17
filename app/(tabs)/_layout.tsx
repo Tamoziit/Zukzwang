@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function TabsLayout() {
 	const insets = useSafeAreaInsets();
-	const bottomPadding = Math.max(insets.bottom, 16) + 8;
+	const bottomPadding = Math.max(insets.bottom, 10) + 4;
 
 	return (
 		<Tabs
@@ -14,8 +14,8 @@ export default function TabsLayout() {
 					backgroundColor: "#272720",
 					borderTopWidth: 2,
 					borderTopColor: "#3c3b32",
-					height: 58 + bottomPadding,
-					paddingTop: 8,
+					height: 50 + bottomPadding,
+					paddingTop: 4,
 					paddingBottom: bottomPadding,
 					elevation: 0,
 				},
@@ -23,8 +23,8 @@ export default function TabsLayout() {
 				tabBarInactiveTintColor: "#b5b1a3",
 				tabBarLabelStyle: {
 					fontFamily: "IBMPlexSans_700Bold",
-					fontSize: 11,
-					letterSpacing: 1.4,
+					fontSize: 7,
+					letterSpacing: 1.2,
 					textTransform: "uppercase",
 				},
 			}}
