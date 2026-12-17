@@ -33,7 +33,8 @@
           "imageWidth": 76
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "./plugins/withAndroidAbiSplit"
     ],
     "experiments": {
       "typedRoutes": true,
