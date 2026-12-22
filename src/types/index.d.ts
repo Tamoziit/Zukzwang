@@ -11,6 +11,7 @@ export type BoardProps = {
     selected: Square | null;
     legalMoves: Move[];
     lastMove: Move | null;
+    animateLastMove?: boolean;
     flipped?: boolean;
     rotatePieces?: boolean;
     onSquarePress: (sq: Square) => void;
@@ -169,4 +170,20 @@ export type UseBoardDragOptions = {
     canDragSquare?: (sq: Square) => boolean;
     onPieceDragStart?: (sq: Square) => boolean;
     onPieceDrop?: (from: Square, to: Square) => boolean;
+};
+
+export type AnimatedPieceMove = {
+    fromX: number;
+    fromY: number;
+    toX: number;
+    toY: number;
+    toSquare: Square;
+    pieceKey: string;
+};
+
+export type UseMoveAnimationOptions = {
+    lastMove: Move | null;
+    animateLastMove?: boolean;
+    sq: number;
+    flipped: boolean;
 };

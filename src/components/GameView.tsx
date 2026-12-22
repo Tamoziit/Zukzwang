@@ -36,6 +36,7 @@ const GameView = ({ game: g, status, flipped, rotatePieces, actions, players }: 
 					selected={g.selected}
 					legalMoves={g.legalMoves}
 					lastMove={g.lastMove}
+					animateLastMove={g.animateLastMove}
 					flipped={flipped}
 					rotatePieces={rotatePieces}
 					onSquarePress={g.onSquarePress}

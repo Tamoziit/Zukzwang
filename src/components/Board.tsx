@@ -1,5 +1,7 @@
+import AnimatedBoardPiece from "@/components/AnimatedBoardPiece";
 import { PIECE_IMAGES } from "@/constants/pieces";
 import { useBoardDrag } from "@/hooks/useBoardDrag";
+import { useMoveAnimation } from "@/hooks/useMoveAnimation";
 import { BoardProps } from "@/types";
 import { FILES } from "@/utils/board.utils";
 import { Chess, Square } from "chess.js";
@@ -14,6 +16,7 @@ const Board = ({
   selected,
   legalMoves,
   lastMove,
+  animateLastMove = true,
   flipped = false,
   rotatePieces = false,
   onSquarePress,
@@ -34,6 +37,13 @@ const Board = ({
     () => new Set(legalMoves.map((m) => m.to)),
     [legalMoves]
   );
+
+  const { activePieces, progress, hiddenSquares } = useMoveAnimation({
+    lastMove,
+    animateLastMove,
+    sq,
+    flipped,
+  });
 
   const { gesture, dragging, floatingStyle, hoverStyle } = useBoardDrag({
     sq,
@@ -64,6 +74,7 @@ const Board = ({
                     lastMove?.from === name || lastMove?.to === name;
                   const isSelected = selected === name;
                   const isDraggedOrigin = dragging?.from === name;
+                  const isAnimatedTarget = hiddenSquares.has(name);
 
                   return (
                     <View
@@ -98,7 +109,7 @@ const Board = ({
                         style={{
                           width: sq * 0.9,
                           height: sq * 0.9,
-                          opacity: isDraggedOrigin ? 0 : 1,
+                          opacity: isDraggedOrigin || isAnimatedTarget ? 0 : 1,
                           transform: [{ rotate: rotatePieces ? "180deg" : "0deg" }],
                         }}
                         contentFit="contain"
@@ -155,6 +166,16 @@ const Board = ({
               </View>
             );
           })}
+
+          {activePieces.map((piece) => (
+            <AnimatedBoardPiece
+              key={piece.toSquare}
+              piece={piece}
+              progress={progress}
+              sq={sq}
+              rotatePieces={rotatePieces}
+            />
+          ))}
 
           {dragging && (
             <>

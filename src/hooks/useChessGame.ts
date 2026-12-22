@@ -10,6 +10,7 @@ const useChessGame = ({ humanColor }: Options = {}) => {
     const [fen, setFen] = useState(game.fen());
     const [turn, setTurn] = useState<Color>(game.turn());
     const [lastMove, setLastMove] = useState<Move | null>(null);
+    const [animateLastMove, setAnimateLastMove] = useState(false);
     const [gameResult, setGameResult] = useState<GameResult>(null);
     const [material, setMaterial] = useState<MaterialState>(() => computeMaterialState(game));
     const [selected, setSelected] = useState<Square | null>(null);
@@ -24,11 +25,12 @@ const useChessGame = ({ humanColor }: Options = {}) => {
 
     const isGameOver = gameResult !== null;
 
-    const syncState = useCallback(() => {
+    const syncState = useCallback((animate = false) => {
         setFen(game.fen());
         setTurn(game.turn());
         const hist = game.history({ verbose: true });
         setLastMove(hist[hist.length - 1] ?? null);
+        setAnimateLastMove(animate);
         setGameResult(computeGameResult(game));
         setMaterial(computeMaterialState(game));
         setSelected(null);
@@ -60,13 +62,16 @@ const useChessGame = ({ humanColor }: Options = {}) => {
     })();
 
     const applyMove = useCallback(
-        (m: { from: Square; to: Square; promotion?: string }) => {
+        (
+            m: { from: Square; to: Square; promotion?: string },
+            { animate = true }: { animate?: boolean } = {}
+        ) => {
             try {
                 game.move(m);
             } catch {
                 return false;
             }
-            syncState();
+            syncState(animate);
             if (game.inCheck()) {
                 Vibration.vibrate(360);
             }
@@ -131,7 +136,7 @@ const useChessGame = ({ humanColor }: Options = {}) => {
             }
 
             // TODO: promotion picker (auto-queen for now)
-            return applyMove({ from, to, promotion: "q" });
+            return applyMove({ from, to, promotion: "q" }, { animate: false });
         },
         [humanColor, applyMove]
     );
@@ -153,6 +158,7 @@ const useChessGame = ({ humanColor }: Options = {}) => {
         selected,
         legalMoves,
         lastMove,
+        animateLastMove,
         status,
         isGameOver,
         gameResult,

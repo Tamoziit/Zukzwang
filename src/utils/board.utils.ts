@@ -1,3 +1,4 @@
+import { BoardGrid } from "@/types";
 import { Square } from "chess.js";
 
 export const FILES = "abcdefgh";
@@ -16,4 +17,29 @@ export const squareFromCoords = (
   const file = flipped ? 7 - c : c;
   const rank = flipped ? r + 1 : 8 - r;
   return `${FILES[file]}${rank}` as Square;
+};
+
+/** Converts a chess Square into board-relative top-left (x, y) pixel coordinates. */
+export const squareToCoords = (
+  square: Square,
+  sq: number,
+  flipped: boolean
+): { x: number; y: number } => {
+  const file = FILES.indexOf(square[0]);
+  const rank = Number(square[1]);
+  const c = flipped ? 7 - file : file;
+  const r = flipped ? rank - 1 : 8 - rank;
+  return { x: c * sq, y: r * sq };
+};
+
+/** Returns the piece image key (e.g. "wp", "bk") at a given square, or null if empty. */
+export const getPieceKeyAt = (rows: BoardGrid, sqName: Square): string | null => {
+  for (const row of rows) {
+    for (const cell of row) {
+      if (cell && cell.square === sqName) {
+        return `${cell.color}${cell.type}`;
+      }
+    }
+  }
+  return null;
 };

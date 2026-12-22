@@ -1,5 +1,5 @@
-import { BoardGrid, UseBoardDragOptions } from "@/types";
-import { squareFromCoords } from "@/utils/board.utils";
+import { UseBoardDragOptions } from "@/types";
+import { getPieceKeyAt, squareFromCoords } from "@/utils/board.utils";
 import { Square } from "chess.js";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Gesture } from "react-native-gesture-handler";
@@ -8,17 +8,6 @@ import {
   useAnimatedStyle,
   useSharedValue,
 } from "react-native-reanimated";
-
-const getPieceKeyAt = (rows: BoardGrid, sqName: Square): string | null => {
-  for (const row of rows) {
-    for (const cell of row) {
-      if (cell && cell.square === sqName) {
-        return `${cell.color}${cell.type}`;
-      }
-    }
-  }
-  return null;
-};
 
 export const useBoardDrag = ({
   sq,
@@ -36,6 +25,21 @@ export const useBoardDrag = ({
   } | null>(null);
 
   const dragFromRef = useRef<Square | null>(null);
+  const sqRef = useRef(sq);
+  const flippedRef = useRef(flipped);
+  const rowsRef = useRef(rows);
+  const onSquarePressRef = useRef(onSquarePress);
+  const canDragSquareRef = useRef(canDragSquare);
+  const onPieceDragStartRef = useRef(onPieceDragStart);
+  const onPieceDropRef = useRef(onPieceDrop);
+
+  sqRef.current = sq;
+  flippedRef.current = flipped;
+  rowsRef.current = rows;
+  onSquarePressRef.current = onSquarePress;
+  canDragSquareRef.current = canDragSquare;
+  onPieceDragStartRef.current = onPieceDragStart;
+  onPieceDropRef.current = onPieceDrop;
 
   const dragX = useSharedValue(0);
   const dragY = useSharedValue(0);
@@ -45,50 +49,51 @@ export const useBoardDrag = ({
 
   const clearDrag = useCallback(() => {
     dragFromRef.current = null;
+    isActive.value = false;
     setDragging(null);
+  }, [isActive]);
+
+  const handleDragStart = useCallback((x: number, y: number) => {
+    const from = squareFromCoords(x, y, sqRef.current, flippedRef.current);
+    if (!from) return;
+
+    const allowed = canDragSquareRef.current
+      ? canDragSquareRef.current(from)
+      : true;
+    if (!allowed) return;
+
+    const pieceKey = getPieceKeyAt(rowsRef.current, from);
+    if (!pieceKey) return;
+
+    if (onPieceDragStartRef.current && !onPieceDragStartRef.current(from)) {
+      return;
+    }
+
+    dragFromRef.current = from;
+    setDragging({ from, pieceKey });
   }, []);
-
-  const handleDragStart = useCallback(
-    (x: number, y: number) => {
-      const from = squareFromCoords(x, y, sq, flipped);
-      if (!from) return;
-
-      const allowed = canDragSquare ? canDragSquare(from) : true;
-      if (!allowed) return;
-
-      const pieceKey = getPieceKeyAt(rows, from);
-      if (!pieceKey) return;
-
-      if (onPieceDragStart && !onPieceDragStart(from)) return;
-
-      dragFromRef.current = from;
-      setDragging({ from, pieceKey });
-    },
-    [sq, flipped, rows, canDragSquare, onPieceDragStart]
-  );
 
   const handleDragEnd = useCallback(
     (x: number, y: number) => {
       const from = dragFromRef.current;
-      if (!from) return;
-
-      const to = squareFromCoords(x, y, sq, flipped);
-      clearDrag();
-
-      if (to && onPieceDrop) {
-        onPieceDrop(from, to);
+      if (!from) {
+        clearDrag();
+        return;
       }
+
+      const to = squareFromCoords(x, y, sqRef.current, flippedRef.current);
+      if (to && onPieceDropRef.current) {
+        onPieceDropRef.current(from, to);
+      }
+      clearDrag();
     },
-    [sq, flipped, clearDrag, onPieceDrop]
+    [clearDrag]
   );
 
-  const handleTap = useCallback(
-    (x: number, y: number) => {
-      const target = squareFromCoords(x, y, sq, flipped);
-      if (target) onSquarePress(target);
-    },
-    [sq, flipped, onSquarePress]
-  );
+  const handleTap = useCallback((x: number, y: number) => {
+    const target = squareFromCoords(x, y, sqRef.current, flippedRef.current);
+    if (target) onSquarePressRef.current(target);
+  }, []);
 
   const gesture = useMemo(() => {
     const pan = Gesture.Pan()
@@ -112,16 +117,23 @@ export const useBoardDrag = ({
         hoverRow.value = r >= 0 && r <= 7 ? r : -1;
       })
       .onEnd((e) => {
-        isActive.value = false;
         hoverCol.value = -1;
         hoverRow.value = -1;
+        const c = Math.floor(e.x / sq);
+        const r = Math.floor(e.y / sq);
+        if (c >= 0 && c <= 7 && r >= 0 && r <= 7) {
+          dragX.value = (c + 0.5) * sq;
+          dragY.value = (r + 0.5) * sq;
+        }
         runOnJS(handleDragEnd)(e.x, e.y);
       })
-      .onFinalize(() => {
-        isActive.value = false;
-        hoverCol.value = -1;
-        hoverRow.value = -1;
-        runOnJS(clearDrag)();
+      .onFinalize((_e, success) => {
+        if (!success) {
+          isActive.value = false;
+          hoverCol.value = -1;
+          hoverRow.value = -1;
+          runOnJS(clearDrag)();
+        }
       });
 
     const tap = Gesture.Tap().onEnd((e, success) => {
