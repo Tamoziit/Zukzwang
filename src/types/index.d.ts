@@ -187,3 +187,10 @@ export type UseMoveAnimationOptions = {
     sq: number;
     flipped: boolean;
 };
+
+export type AnimatedBoardPieceProps = {
+    piece: AnimatedPieceMove;
+    progress: SharedValue<number>;
+    sq: number;
+    rotatePieces: boolean;
+};
