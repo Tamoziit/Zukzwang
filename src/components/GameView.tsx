@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import Board from './Board'
 import BrutalButton from './BrutalButton'
 import Header from './Header'
+import MoveHistoryBar from './MoveHistoryBar'
 import PlayerBanner from './PlayerBanner'
 import { GameViewProps } from '@/types'
 
@@ -32,10 +33,10 @@ const GameView = ({ game: g, status, flipped, rotatePieces, actions, players }: 
 				)}
 
 				<Board
-					fen={g.fen}
+					fen={g.displayFen}
 					selected={g.selected}
 					legalMoves={g.legalMoves}
-					lastMove={g.lastMove}
+					lastMove={g.displayLastMove}
 					animateLastMove={g.animateLastMove}
 					flipped={flipped}
 					rotatePieces={rotatePieces}
@@ -46,6 +47,18 @@ const GameView = ({ game: g, status, flipped, rotatePieces, actions, players }: 
 				/>
 
 				{players && <PlayerBanner {...players.bottom} />}
+
+				<MoveHistoryBar
+					history={g.history}
+					viewIndex={g.viewIndex}
+					canStepBack={g.canStepBack}
+					canStepForward={g.canStepForward}
+					onSelectMove={g.goToMove}
+					onStepBack={g.stepBackward}
+					onStepForward={g.stepForward}
+					onGoToStart={g.goToStart}
+					onGoToLatest={g.goToLatest}
+				/>
 
 				<View className="flex-row items-center justify-center gap-3 pt-1">
 					{actions.map((a) => (

@@ -2,11 +2,11 @@ import GameView from "@/components/GameView";
 import ResultModal from "@/components/ResultModal";
 import { useProfile } from "@/context/ProfileContext";
 import useBotGame from "@/hooks/useBotGame";
+import { useResultModal } from "@/hooks/useResultModal";
 import { getBotById } from "@/utils/bot.utils";
 import { getAvatarSource } from "@/utils/profile.utils";
 import { formatGameResult } from "@/utils/result.utils";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
 
 const BotGameScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -15,20 +15,14 @@ const BotGameScreen = () => {
   const { profile } = useProfile();
 
   const isGameOver = b.isGameOver;
-  const [modalDismissed, setModalDismissed] = useState(false);
-
-  useEffect(() => {
-    if (!isGameOver) {
-      setModalDismissed(false);
-    }
-  }, [isGameOver, b.fen]);
+  const resultModal = useResultModal(isGameOver, b.fen);
 
   const botPlayer = {
     name: preset.name,
     elo: preset.elo,
     avatar: preset.image,
     active: b.thinking && !isGameOver,
-    material: b.material.b,
+    material: b.material[b.botColor],
   };
 
   const humanPlayer = {
@@ -36,18 +30,20 @@ const BotGameScreen = () => {
     elo: profile.elo ?? 400,
     avatar: getAvatarSource(profile.avatarId),
     active: b.ready && !b.thinking && !isGameOver,
-    material: b.material.w,
+    material: b.material[b.humanColor],
   };
 
   const result = formatGameResult(b.gameResult, {
     mode: "bot",
     botName: preset.name,
+    humanColor: b.humanColor,
   });
 
   return (
     <>
       <GameView
         game={b}
+        flipped={b.humanColor === "b"}
         players={{ top: botPlayer, bottom: humanPlayer }}
         actions={[
           { label: "Bots", onPress: () => router.back(), variant: "abyss" },
@@ -58,14 +54,14 @@ const BotGameScreen = () => {
 
       {result && (
         <ResultModal
-          visible={!modalDismissed}
+          visible={resultModal.visible}
           outcome={result.outcome}
           title={result.title}
           reason={result.reason}
           player={humanPlayer}
           opponent={botPlayer}
           onNewGame={b.reset}
-          onClose={() => setModalDismissed(true)}
+          onClose={resultModal.dismiss}
         />
       )}
     </>

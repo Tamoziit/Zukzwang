@@ -1,7 +1,10 @@
 import { BoardGrid } from "@/types";
-import { Square } from "chess.js";
+import { Color, Square } from "chess.js";
 
 export const FILES = "abcdefgh";
+
+/** Picks a random chess side ("w" or "b"). */
+export const pickRandomColor = (): Color => (Math.random() < 0.5 ? "w" : "b");
 
 /** Converts board-relative (x, y) coordinates into a chess Square, or null if out of bounds. */
 export const squareFromCoords = (

@@ -1,5 +1,6 @@
 import useChessGame from "@/hooks/useChessGame";
-import { Chess, Color, Move, Square } from "chess.js";
+import { Ionicons } from "@expo/vector-icons";
+import { Chess, Color, Move, PieceSymbol, Square } from "chess.js";
 import { ImageSource } from "expo-image";
 
 export type HeaderProps = {
@@ -193,4 +194,40 @@ export type AnimatedBoardPieceProps = {
     progress: SharedValue<number>;
     sq: number;
     rotatePieces: boolean;
+};
+
+export type MoveHistoryEntry = {
+    /** 1-based full-move number. */
+    moveNumber: number;
+    /** Color of the side that played this move. */
+    color: Color;
+    /** Piece that moved (before any promotion). */
+    piece: PieceSymbol;
+    /** Standard algebraic notation for the move (e.g. "e4", "Nf3", "O-O"). */
+    san: string;
+    /** Full FEN string after this move was played. */
+    fen: string;
+    /** Verbose chess.js Move object. */
+    move: Move;
+};
+
+export type MoveHistoryBarProps = {
+    history: MoveHistoryEntry[];
+    /** Null when viewing the live board, -1 for the starting position, or 0..history.length-1. */
+    viewIndex: number | null;
+    canStepBack: boolean;
+    canStepForward: boolean;
+    onSelectMove: (index: number | null) => void;
+    onStepBack: () => void;
+    onStepForward: () => void;
+    onGoToStart: () => void;
+    onGoToLatest: () => void;
+};
+
+export type NavButtonProps = {
+    icon: keyof typeof Ionicons.glyphMap;
+    onPress: () => void;
+    disabled: boolean;
+    highlight?: boolean;
+    accessibilityLabel: string;
 };

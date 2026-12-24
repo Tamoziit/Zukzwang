@@ -3,9 +3,12 @@ import ResultModal from "@/components/ResultModal";
 import { AVATAR_OPTIONS } from "@/constants/avatars";
 import { useProfile } from "@/context/ProfileContext";
 import useChessGame from "@/hooks/useChessGame";
+import { useResultModal } from "@/hooks/useResultModal";
+import { pickRandomColor } from "@/utils/board.utils";
 import { getAvatarSource } from "@/utils/profile.utils";
 import { formatGameResult } from "@/utils/result.utils";
-import { useEffect, useState } from "react";
+import { Color } from "chess.js";
+import { useState } from "react";
 
 const pickOpponentAvatar = (excludeId: string) => {
   const pool = AVATAR_OPTIONS.filter((a) => a.id !== excludeId);
@@ -16,28 +19,38 @@ const pickOpponentAvatar = (excludeId: string) => {
 const PvpScreen = () => {
   const g = useChessGame();
   const { profile } = useProfile();
-  const [flipped, setFlipped] = useState(false);
+  const [userColor, setUserColor] = useState<Color>(() => pickRandomColor());
+  const [flipped, setFlipped] = useState(() => userColor === "b");
   const [opponentAvatar] = useState(() => pickOpponentAvatar(profile.avatarId));
-  const [modalDismissed, setModalDismissed] = useState(false);
+  const resultModal = useResultModal(g.isGameOver, g.fen);
 
-  useEffect(() => {
-    if (!g.isGameOver) {
-      setModalDismissed(false);
-    }
-  }, [g.isGameOver, g.fen]);
+  const handleNewGame = () => {
+    const nextColor = pickRandomColor();
+    setUserColor(nextColor);
+    setFlipped(nextColor === "b");
+    g.reset();
+  };
 
-  const whitePlayer = {
+  const userProfilePlayer = {
     name: profile.username,
     elo: profile.elo ?? 400,
     avatar: getAvatarSource(profile.avatarId),
+  };
+
+  const guestPlayer = {
+    name: "Player 2",
+    elo: 400,
+    avatar: opponentAvatar,
+  };
+
+  const whitePlayer = {
+    ...(userColor === "w" ? userProfilePlayer : guestPlayer),
     active: !g.isGameOver && g.turn === "w",
     material: g.material.w,
   };
 
   const blackPlayer = {
-    name: "Player 2",
-    elo: 400,
-    avatar: opponentAvatar,
+    ...(userColor === "b" ? userProfilePlayer : guestPlayer),
     active: !g.isGameOver && g.turn === "b",
     material: g.material.b,
   };
@@ -62,20 +75,20 @@ const PvpScreen = () => {
         actions={[
           { label: "Undo", onPress: () => g.undo(), variant: "chrome" },
           { label: "Flip", onPress: () => setFlipped((f) => !f), variant: "abyss" },
-          { label: "New Game", onPress: g.reset, variant: "sea" },
+          { label: "New Game", onPress: handleNewGame, variant: "sea" },
         ]}
       />
 
       {result && (
         <ResultModal
-          visible={!modalDismissed}
+          visible={resultModal.visible}
           outcome={result.outcome}
           title={result.title}
           reason={result.reason}
-          player={whitePlayer}
-          opponent={blackPlayer}
-          onNewGame={g.reset}
-          onClose={() => setModalDismissed(true)}
+          player={userColor === "w" ? whitePlayer : blackPlayer}
+          opponent={userColor === "w" ? blackPlayer : whitePlayer}
+          onNewGame={handleNewGame}
+          onClose={resultModal.dismiss}
         />
       )}
     </>

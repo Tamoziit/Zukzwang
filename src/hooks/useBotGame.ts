@@ -1,17 +1,21 @@
 import { useEffect, useState } from "react";
 import useChessGame from "./useChessGame"
 import { getEngine } from "@/engine";
+import { pickRandomColor } from "@/utils/board.utils";
 import { getBlunderProbability, pickRandomMove } from "@/utils/engine.utils";
 import { BOTS } from "@/bots/presets";
 import { BotPreset } from "@/types";
-import { Square } from "chess.js";
+import { Color, Square } from "chess.js";
 import { MOVE_ANIMATION_DURATION } from "./useMoveAnimation";
 
 // Let the player's move animation start (and finish) before the engine takes over.
 const ENGINE_START_DELAY = MOVE_ANIMATION_DURATION + 80;
 
 const useBotGame = (bot: BotPreset = BOTS[0]) => {
-    const g = useChessGame({ humanColor: "w" });
+    const [humanColor, setHumanColor] = useState<Color>(() => pickRandomColor());
+    const botColor: Color = humanColor === "w" ? "b" : "w";
+
+    const g = useChessGame({ humanColor });
     const [ready, setReady] = useState(false);
     const [thinking, setThinking] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -30,12 +34,12 @@ const useBotGame = (bot: BotPreset = BOTS[0]) => {
         }
     }, [bot.elo]);
 
-    // Bot replies on Black's turn.
+    // Bot replies on its turn (including move 1 when bot plays White).
     // The search is started slightly late on purpose: kicking off Stockfish in
     // the same tick as the player's move floods the JS thread with engine
     // output and delays the move animation / board commit.
     useEffect(() => {
-        if (!ready || g.game.isGameOver() || g.game.turn() !== "b") return;
+        if (!ready || g.game.isGameOver() || g.game.turn() !== botColor) return;
 
         let cancelled = false;
         let timer: ReturnType<typeof setTimeout> | undefined;
@@ -84,17 +88,28 @@ const useBotGame = (bot: BotPreset = BOTS[0]) => {
             getEngine().stop();
             setThinking(false);
         };
-    }, [g.fen, ready, bot.elo, bot.movetime, bot.depth, bot.blunderChance]);
+    }, [g.fen, ready, botColor, bot.elo, bot.movetime, bot.depth, bot.blunderChance]);
 
-    const undo = () => g.undo(g.game.turn() === "w" ? 2 : 1); // back to white's turn
+    const undo = () => {
+        if (g.game.turn() === humanColor) {
+            // If bot played White's 1st move and human hasn't moved yet, nothing to undo.
+            if (humanColor === "b" && g.history.length <= 1) return;
+            g.undo(2);
+            return;
+        }
+        g.undo(1);
+    };
 
     const reset = () => {
+        setHumanColor(pickRandomColor());
         g.reset();
         getEngine().newGame();
     };
 
     return {
         ...g,
+        humanColor,
+        botColor,
         undo,
         reset,
         ready,

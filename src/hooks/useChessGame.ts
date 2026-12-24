@@ -1,35 +1,55 @@
-import { GameResult, MaterialState, Options } from "@/types";
+import { GameResult, MaterialState, MoveHistoryEntry, Options } from "@/types";
+import { buildMoveHistory } from "@/utils/history.utils";
 import { computeMaterialState } from "@/utils/material.util";
 import { computeGameResult } from "@/utils/result.utils";
-import { Chess, Color, Move, Square } from "chess.js";
+import { Chess, Color, DEFAULT_POSITION, Move, Square } from "chess.js";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Vibration } from "react-native";
+
+const EMPTY_MOVES: Move[] = [];
 
 const useChessGame = ({ humanColor }: Options = {}) => {
     const game = useRef(new Chess()).current;
     const [fen, setFen] = useState(game.fen());
     const [turn, setTurn] = useState<Color>(game.turn());
+    const [history, setHistory] = useState<MoveHistoryEntry[]>(() => buildMoveHistory(game));
+    const [viewIndex, setViewIndex] = useState<number | null>(null);
     const [lastMove, setLastMove] = useState<Move | null>(null);
     const [animateLastMove, setAnimateLastMove] = useState(false);
     const [gameResult, setGameResult] = useState<GameResult>(null);
     const [material, setMaterial] = useState<MaterialState>(() => computeMaterialState(game));
     const [selected, setSelected] = useState<Square | null>(null);
 
+    const isViewingHistory = viewIndex !== null;
+
     const legalMoves = useMemo<Move[]>(
-        () => (selected ? game.moves({
+        () => (selected && !isViewingHistory ? game.moves({
             square: selected,
             verbose: true
-        }) : []),
-        [selected, fen]
+        }) : EMPTY_MOVES),
+        [selected, fen, isViewingHistory]
     );
 
     const isGameOver = gameResult !== null;
 
+    const displayFen = useMemo(() => {
+        if (viewIndex === null) return fen;
+        if (viewIndex === -1) return DEFAULT_POSITION;
+        return history[viewIndex]?.fen ?? fen;
+    }, [viewIndex, fen, history]);
+
+    const displayLastMove = useMemo(() => {
+        if (viewIndex === null) return lastMove;
+        if (viewIndex === -1) return null;
+        return history[viewIndex]?.move ?? null;
+    }, [viewIndex, lastMove, history]);
+
     const syncState = useCallback((animate = false) => {
         setFen(game.fen());
         setTurn(game.turn());
-        const hist = game.history({ verbose: true });
-        setLastMove(hist[hist.length - 1] ?? null);
+        const nextHistory = buildMoveHistory(game);
+        setHistory(nextHistory);
+        setLastMove(nextHistory[nextHistory.length - 1]?.move ?? null);
         setAnimateLastMove(animate);
         setGameResult(computeGameResult(game));
         setMaterial(computeMaterialState(game));
@@ -82,6 +102,7 @@ const useChessGame = ({ humanColor }: Options = {}) => {
 
     const onSquarePress = useCallback(
         (sq: Square) => {
+            if (isViewingHistory) return;
             if (game.isGameOver()) return;
             if (humanColor && game.turn() !== humanColor) return;
 
@@ -98,17 +119,18 @@ const useChessGame = ({ humanColor }: Options = {}) => {
             const piece = game.get(sq);
             setSelected(piece && piece.color === game.turn() ? sq : null);
         },
-        [selected, legalMoves]
+        [selected, legalMoves, isViewingHistory, humanColor, applyMove]
     );
 
     const canDragSquare = useCallback(
         (sq: Square) => {
+            if (isViewingHistory) return false;
             if (game.isGameOver()) return false;
             if (humanColor && game.turn() !== humanColor) return false;
             const piece = game.get(sq);
             return Boolean(piece && piece.color === game.turn());
         },
-        [humanColor]
+        [humanColor, isViewingHistory]
     );
 
     const onPieceDragStart = useCallback(
@@ -122,6 +144,7 @@ const useChessGame = ({ humanColor }: Options = {}) => {
 
     const onPieceDrop = useCallback(
         (from: Square, to: Square) => {
+            if (isViewingHistory) return false;
             if (game.isGameOver()) return false;
             if (humanColor && game.turn() !== humanColor) return false;
             if (from === to) return false;
@@ -138,27 +161,78 @@ const useChessGame = ({ humanColor }: Options = {}) => {
             // TODO: promotion picker (auto-queen for now)
             return applyMove({ from, to, promotion: "q" }, { animate: false });
         },
-        [humanColor, applyMove]
+        [humanColor, applyMove, isViewingHistory]
     );
+
+    const goToMove = useCallback(
+        (index: number | null) => {
+            setAnimateLastMove(false);
+            setSelected(null);
+            if (index === null || history.length === 0) {
+                setViewIndex(null);
+                return;
+            }
+            if (index >= history.length - 1) {
+                setViewIndex(null);
+                return;
+            }
+            setViewIndex(Math.max(-1, index));
+        },
+        [history.length]
+    );
+
+    const stepBackward = useCallback(() => {
+        if (history.length === 0) return;
+        const next = viewIndex === null ? history.length - 2 : viewIndex - 1;
+        if (next < -1) return;
+        goToMove(next);
+    }, [history.length, viewIndex, goToMove]);
+
+    const stepForward = useCallback(() => {
+        if (viewIndex === null) return;
+        const next = viewIndex + 1;
+        goToMove(next >= history.length - 1 ? null : next);
+    }, [history.length, viewIndex, goToMove]);
+
+    const goToStart = useCallback(() => {
+        if (history.length === 0) return;
+        goToMove(-1);
+    }, [history.length, goToMove]);
+
+    const goToLatest = useCallback(() => {
+        goToMove(null);
+    }, [goToMove]);
+
+    const canStepBack = history.length > 0 && viewIndex !== -1;
+    const canStepForward = viewIndex !== null;
 
     const undo = useCallback((plies = 1) => {
         for (let i = 0; i < plies; i++) game.undo();
+        setViewIndex(null);
         syncState();
     }, [syncState]);
 
     const reset = useCallback(() => {
         game.reset();
+        setViewIndex(null);
         syncState();
     }, [syncState]);
 
     return {
         game,
         fen,
+        displayFen,
         turn,
-        selected,
+        history,
+        viewIndex,
+        isViewingHistory,
+        canStepBack,
+        canStepForward,
+        selected: isViewingHistory ? null : selected,
         legalMoves,
         lastMove,
-        animateLastMove,
+        displayLastMove,
+        animateLastMove: isViewingHistory ? false : animateLastMove,
         status,
         isGameOver,
         gameResult,
@@ -168,6 +242,11 @@ const useChessGame = ({ humanColor }: Options = {}) => {
         onPieceDragStart,
         onPieceDrop,
         applyMove,
+        goToMove,
+        stepBackward,
+        stepForward,
+        goToStart,
+        goToLatest,
         undo,
         reset
     };
