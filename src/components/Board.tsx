@@ -19,13 +19,14 @@ const Board = ({
   animateLastMove = true,
   flipped = false,
   rotatePieces = false,
+  maxSize,
   onSquarePress,
   canDragSquare,
   onPieceDragStart,
   onPieceDrop,
 }: BoardProps) => {
   const { width } = useWindowDimensions();
-  const size = Math.floor(Math.min(width - 32, 520) / 8) * 8;
+  const size = Math.floor(Math.min(maxSize ?? width - 32, 520) / 8) * 8;
   const sq = size / 8;
 
   const rows = useMemo(() => new Chess(fen).board(), [fen]);

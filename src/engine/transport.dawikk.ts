@@ -1,9 +1,8 @@
-import Stockfish from "dawikk-stockfish";
+import Stockfish, { StockfishEventEmitter } from "dawikk-stockfish";
 import { UciTransport } from "@/types";
 
 export const dawikkTransport: UciTransport = {
     init: async () => {
-        // Throttling is meant for analysis streams
         Stockfish.setConfig({
             throttling: {
                 analysisInterval: 0,
@@ -17,14 +16,22 @@ export const dawikkTransport: UciTransport = {
         void Stockfish.sendCommand(cmd);
     },
 
-    onLine: (cb) =>
-        Stockfish.addMessageListener((msg: string) => {
-            msg.split("\n").forEach((l) => {
-                const line = l.trim();
+    onLine: (cb) => {
+        // Subscribe to raw native output directly: Stockfish.addMessageListener drops
+        // all buffered lines except the last one (losing `info` lines before `bestmove`).
+        const sub = StockfishEventEmitter.addListener(
+            "stockfish-output",
+            (msg: unknown) => {
+                if (typeof msg !== "string") return;
+                msg.split("\n").forEach((l) => {
+                    const line = l.trim();
 
-                if (line) cb(line);
-            });
-        }),
+                    if (line) cb(line);
+                });
+            }
+        );
+        return () => sub.remove();
+    },
     shutdown: async () => {
         await Stockfish.shutdown();
     },

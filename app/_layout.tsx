@@ -1,4 +1,5 @@
 import { ProfileProvider } from "@/context/ProfileContext";
+import { ReviewProvider } from "@/context/ReviewContext";
 import { DMSerifDisplay_400Regular } from "@expo-google-fonts/dm-serif-display";
 import {
   IBMPlexSans_400Regular,
@@ -38,8 +39,10 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ProfileProvider>
-        <StatusBar style="light" />
-        <Stack screenOptions={{ headerShown: false }} />
+        <ReviewProvider>
+          <StatusBar style="light" />
+          <Stack screenOptions={{ headerShown: false }} />
+        </ReviewProvider>
       </ProfileProvider>
     </GestureHandlerRootView>
   );

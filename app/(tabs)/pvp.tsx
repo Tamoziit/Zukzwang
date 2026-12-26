@@ -2,12 +2,14 @@ import GameView from "@/components/GameView";
 import ResultModal from "@/components/ResultModal";
 import { AVATAR_OPTIONS } from "@/constants/avatars";
 import { useProfile } from "@/context/ProfileContext";
+import { useReview } from "@/context/ReviewContext";
 import useChessGame from "@/hooks/useChessGame";
 import { useResultModal } from "@/hooks/useResultModal";
 import { pickRandomColor } from "@/utils/board.utils";
 import { getAvatarSource } from "@/utils/profile.utils";
 import { formatGameResult } from "@/utils/result.utils";
 import { Color } from "chess.js";
+import { Href, router } from "expo-router";
 import { useState } from "react";
 
 const pickOpponentAvatar = (excludeId: string) => {
@@ -19,6 +21,7 @@ const pickOpponentAvatar = (excludeId: string) => {
 const PvpScreen = () => {
   const g = useChessGame();
   const { profile } = useProfile();
+  const { setSession } = useReview();
   const [userColor, setUserColor] = useState<Color>(() => pickRandomColor());
   const [flipped, setFlipped] = useState(() => userColor === "b");
   const [opponentAvatar] = useState(() => pickOpponentAvatar(profile.avatarId));
@@ -61,17 +64,27 @@ const PvpScreen = () => {
     blackName: blackPlayer.name,
   });
 
+  const players = flipped
+    ? { top: whitePlayer, bottom: blackPlayer }
+    : { top: blackPlayer, bottom: whitePlayer };
+
+  const handleReview = () => {
+    setSession({
+      history: g.history,
+      flipped,
+      players,
+    });
+    resultModal.dismiss();
+    router.push("/review" as Href);
+  };
+
   return (
     <>
       <GameView
         game={g}
         flipped={flipped}
         rotatePieces={g.turn === "b"}
-        players={
-          flipped
-            ? { top: whitePlayer, bottom: blackPlayer }
-            : { top: blackPlayer, bottom: whitePlayer }
-        }
+        players={players}
         actions={[
           { label: "Undo", onPress: () => g.undo(), variant: "chrome" },
           { label: "Flip", onPress: () => setFlipped((f) => !f), variant: "abyss" },
@@ -88,6 +101,7 @@ const PvpScreen = () => {
           player={userColor === "w" ? whitePlayer : blackPlayer}
           opponent={userColor === "w" ? blackPlayer : whitePlayer}
           onNewGame={handleNewGame}
+          onReview={handleReview}
           onClose={resultModal.dismiss}
         />
       )}

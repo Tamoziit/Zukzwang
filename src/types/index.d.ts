@@ -15,6 +15,7 @@ export type BoardProps = {
     animateLastMove?: boolean;
     flipped?: boolean;
     rotatePieces?: boolean;
+    maxSize?: number;
     onSquarePress: (sq: Square) => void;
     canDragSquare?: (sq: Square) => boolean;
     onPieceDragStart?: (sq: Square) => boolean;
@@ -90,6 +91,7 @@ export type ResultModalProps = {
     player: PlayerInfo;
     opponent: PlayerInfo;
     onNewGame: () => void;
+    onReview?: () => void;
     onClose: () => void;
 };
 
@@ -222,6 +224,31 @@ export type MoveHistoryBarProps = {
     onStepForward: () => void;
     onGoToStart: () => void;
     onGoToLatest: () => void;
+};
+
+export type PositionEval =
+    | { type: "cp"; value: number }
+    | { type: "mate"; value: number; winner: Color }
+    | { type: "draw" };
+
+export type EvalBarProps = {
+    evaluation: PositionEval | null;
+    loading?: boolean;
+    width: number;
+};
+
+export type ReviewSession = {
+    history: MoveHistoryEntry[];
+    flipped: boolean;
+    players: {
+        top: PlayerInfo;
+        bottom: PlayerInfo;
+    };
+};
+
+export type ReviewContextValue = {
+    session: ReviewSession | null;
+    setSession: (session: ReviewSession | null) => void;
 };
 
 export type NavButtonProps = {

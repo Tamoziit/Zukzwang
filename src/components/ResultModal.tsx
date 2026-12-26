@@ -29,6 +29,7 @@ const ResultModal = ({
   player,
   opponent,
   onNewGame,
+  onReview,
   onClose,
 }: ResultModalProps) => {
   if (!visible) return null;
@@ -117,7 +118,7 @@ const ResultModal = ({
             <BrutalButton
               label="Review"
               variant="abyss"
-              onPress={onClose}
+              onPress={onReview ?? onClose}
               className="flex-1"
             />
             <BrutalButton

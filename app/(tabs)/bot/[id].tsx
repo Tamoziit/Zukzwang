@@ -1,18 +1,20 @@
 import GameView from "@/components/GameView";
 import ResultModal from "@/components/ResultModal";
 import { useProfile } from "@/context/ProfileContext";
+import { useReview } from "@/context/ReviewContext";
 import useBotGame from "@/hooks/useBotGame";
 import { useResultModal } from "@/hooks/useResultModal";
 import { getBotById } from "@/utils/bot.utils";
 import { getAvatarSource } from "@/utils/profile.utils";
 import { formatGameResult } from "@/utils/result.utils";
-import { router, useLocalSearchParams } from "expo-router";
+import { Href, router, useLocalSearchParams } from "expo-router";
 
 const BotGameScreen = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const preset = getBotById(id);
   const b = useBotGame(preset);
   const { profile } = useProfile();
+  const { setSession } = useReview();
 
   const isGameOver = b.isGameOver;
   const resultModal = useResultModal(isGameOver, b.fen);
@@ -39,12 +41,25 @@ const BotGameScreen = () => {
     humanColor: b.humanColor,
   });
 
+  const flipped = b.humanColor === "b";
+  const players = { top: botPlayer, bottom: humanPlayer };
+
+  const handleReview = () => {
+    setSession({
+      history: b.history,
+      flipped,
+      players,
+    });
+    resultModal.dismiss();
+    router.push("/review" as Href);
+  };
+
   return (
     <>
       <GameView
         game={b}
-        flipped={b.humanColor === "b"}
-        players={{ top: botPlayer, bottom: humanPlayer }}
+        flipped={flipped}
+        players={players}
         actions={[
           { label: "Bots", onPress: () => router.back(), variant: "abyss" },
           { label: "Undo", onPress: b.undo, variant: "chrome", disabled: !b.ready },
@@ -61,6 +76,7 @@ const BotGameScreen = () => {
           player={humanPlayer}
           opponent={botPlayer}
           onNewGame={b.reset}
+          onReview={handleReview}
           onClose={resultModal.dismiss}
         />
       )}
