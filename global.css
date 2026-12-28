@@ -62,7 +62,7 @@
 
 @layer components {
   .brutal-header {
-    @apply flex-row items-center justify-between border-b-2 border-border bg-surface px-4 py-3;
+    @apply flex-row items-center justify-between border-b-2 border-border bg-surface px-4 py-2;
   }
 
   .brutal-panel {

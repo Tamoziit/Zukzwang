@@ -10,16 +10,16 @@ const Header = ({ title = "ZUKZWANG" }: HeaderProps) => {
 
   return (
     <View className="brutal-header">
-      <View className="flex-row items-center gap-3">
+      <View className="flex-row items-center gap-2.5">
         <View className="border-2 border-border-hard bg-grove-950 p-0.5">
           <Image
             source={require("@/assets/icon.png")}
-            style={{ width: 34, height: 34 }}
+            style={{ width: 28, height: 28 }}
             contentFit="cover"
             accessibilityLabel={`${title} logo`}
           />
         </View>
-        <Text className="font-serif text-2xl uppercase tracking-[0.14em] text-ink">
+        <Text className="font-serif text-xl uppercase tracking-[0.14em] text-ink">
           {title.toUpperCase()}
         </Text>
       </View>
@@ -27,7 +27,7 @@ const Header = ({ title = "ZUKZWANG" }: HeaderProps) => {
       <Pressable
         onPress={() => router.push("/profile" as Href)}
         accessibilityLabel="Open profile"
-        className="h-10 w-10 overflow-hidden rounded-full border-2 border-chrome-400 bg-grove-950 active:opacity-80"
+        className="h-8 w-8 overflow-hidden rounded-full border-2 border-chrome-400 bg-grove-950 active:opacity-80"
       >
         <Image
           source={getAvatarSource(profile.avatarId)}

@@ -1,5 +1,5 @@
 import { UseBoardDragOptions } from "@/types";
-import { getPieceKeyAt, squareFromCoords } from "@/utils/board.utils";
+import { getPieceKeyAt, PIECE_SIZE_RATIO, squareFromCoords } from "@/utils/board.utils";
 import { Square } from "chess.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Gesture } from "react-native-gesture-handler";
@@ -203,7 +203,7 @@ export const useBoardDrag = ({
 	]);
 
 	// Same size as a resting piece; the lift is done with a scale transform.
-	const floatingSize = sq * 0.9;
+	const floatingSize = sq * PIECE_SIZE_RATIO;
 
 	const floatingStyle = useAnimatedStyle(() => ({
 		position: "absolute",

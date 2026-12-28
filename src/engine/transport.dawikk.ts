@@ -32,6 +32,7 @@ export const dawikkTransport: UciTransport = {
         );
         return () => sub.remove();
     },
+    
     shutdown: async () => {
         await Stockfish.shutdown();
     },

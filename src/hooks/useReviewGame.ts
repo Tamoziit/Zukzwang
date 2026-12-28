@@ -4,7 +4,9 @@ import { useCallback, useMemo, useState } from "react";
 
 /** Manages non-mutating move navigation for a completed game's history. */
 export const useReviewGame = (history: MoveHistoryEntry[]) => {
-  const [viewIndex, setViewIndex] = useState<number | null>(null);
+  const [viewIndex, setViewIndex] = useState<number | null>(() =>
+    history.length > 0 ? -1 : null
+  );
 
   const displayFen = useMemo(() => {
     if (history.length === 0 || viewIndex === -1) return DEFAULT_POSITION;

@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native'
+import { Text, useWindowDimensions, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import Board from './Board'
 import BrutalButton from './BrutalButton'
@@ -6,13 +6,18 @@ import Header from './Header'
 import MoveHistoryBar from './MoveHistoryBar'
 import PlayerBanner from './PlayerBanner'
 import { GameViewProps } from '@/types'
+import { getBoardFrameWidth } from '@/utils/board.utils'
 
 const GameView = ({ game: g, status, flipped, rotatePieces, actions, players }: GameViewProps) => {
+	const { width } = useWindowDimensions();
+	const boardFrameWidth = getBoardFrameWidth(width);
+
 	return (
 		<SafeAreaView edges={["top"]} className="flex-1 bg-paper">
 			<Header />
 			
-			<View className="flex-1 justify-center gap-3 px-4">
+			<View className="flex-1 items-center justify-center">
+				<View style={{ width: boardFrameWidth }} className="gap-3">
 				{players ? (
 					<PlayerBanner {...players.top} />
 				) : (
@@ -71,6 +76,7 @@ const GameView = ({ game: g, status, flipped, rotatePieces, actions, players }: 
 							className="flex-1"
 						/>
 					))}
+				</View>
 				</View>
 			</View>
 		</SafeAreaView>

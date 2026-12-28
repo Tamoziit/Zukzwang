@@ -2,6 +2,17 @@ import { BoardGrid } from "@/types";
 import { Color, Square } from "chess.js";
 
 export const FILES = "abcdefgh";
+export const PIECE_SIZE_RATIO = 0.95;
+/** Outer frame padding + border of Board's brutal-board-frame (p-1 = 8px + border-2 = 4px). */
+export const BOARD_FRAME_CHROME = 12;
+
+/** Computes the board pixel size (a multiple of 8) from the viewport width. */
+export const getBoardSize = (width: number, maxSize?: number): number =>
+  Math.floor(Math.min(maxSize ?? width - 20, 560) / 8) * 8;
+
+/** Computes the outer width of the Board including its brutal-board-frame. */
+export const getBoardFrameWidth = (width: number, maxSize?: number): number =>
+  getBoardSize(width, maxSize) + BOARD_FRAME_CHROME;
 
 /** Picks a random chess side ("w" or "b"). */
 export const pickRandomColor = (): Color => (Math.random() < 0.5 ? "w" : "b");

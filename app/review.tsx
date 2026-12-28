@@ -5,6 +5,7 @@ import PlayerBanner from "@/components/PlayerBanner";
 import { useReview } from "@/context/ReviewContext";
 import { usePositionEval } from "@/hooks/usePositionEval";
 import { useReviewGame } from "@/hooks/useReviewGame";
+import { getBoardFrameWidth } from "@/utils/board.utils";
 import { Ionicons } from "@expo/vector-icons";
 import { Move } from "chess.js";
 import { router } from "expo-router";
@@ -31,14 +32,14 @@ const ReviewScreen = () => {
 				<View className="brutal-header">
 					<Pressable
 						onPress={() => router.back()}
-						className="flex-row items-center gap-2 border-2 border-border-hard bg-surface-elevated px-3 py-1.5"
+						className="flex-row items-center gap-1.5 border-2 border-border-hard bg-surface-elevated px-2.5 py-1"
 					>
-						<Ionicons name="arrow-back" size={16} color="#f5f0e8" />
+						<Ionicons name="arrow-back" size={14} color="#f5f0e8" />
 						<Text className="font-sans-bold text-xs uppercase tracking-wider text-ink">
 							Back
 						</Text>
 					</Pressable>
-					<Text className="font-serif text-xl uppercase tracking-[0.12em] text-ink">
+					<Text className="font-serif text-lg uppercase tracking-[0.12em] text-ink">
 						Review
 					</Text>
 					<View className="w-16" />
@@ -53,9 +54,7 @@ const ReviewScreen = () => {
 		);
 	}
 
-	const boardSize = Math.floor(Math.min(width - 32, 520) / 8) * 8;
-	// Matches Board's brutal-board-frame outer width (p-1 = 8px + border-2 = 4px).
-	const evalBarWidth = boardSize + 12;
+	const boardFrameWidth = getBoardFrameWidth(width);
 
 	const isSwapped = flipped !== session.flipped;
 	const topPlayer = isSwapped ? session.players.bottom : session.players.top;
@@ -66,39 +65,40 @@ const ReviewScreen = () => {
 			<View className="brutal-header">
 				<Pressable
 					onPress={() => router.back()}
-					className="flex-row items-center gap-2 border-2 border-border-hard bg-surface-elevated px-3 py-1.5 active:translate-x-[1px] active:translate-y-[1px]"
+					className="flex-row items-center gap-1.5 border-2 border-border-hard bg-surface-elevated px-2.5 py-1 active:translate-x-[1px] active:translate-y-[1px]"
 				>
-					<Ionicons name="arrow-back" size={16} color="#f5f0e8" />
+					<Ionicons name="arrow-back" size={14} color="#f5f0e8" />
 					<Text className="font-sans-bold text-xs uppercase tracking-wider text-ink">
 						Back
 					</Text>
 				</Pressable>
 
-				<Text className="font-serif text-xl uppercase tracking-[0.12em] text-ink">
+				<Text className="font-serif text-lg uppercase tracking-[0.12em] text-ink">
 					Review
 				</Text>
 
 				<Pressable
 					onPress={() => setFlipped((f) => !f)}
 					accessibilityLabel="Flip board"
-					className="flex-row items-center gap-1.5 border-2 border-border-hard bg-surface-elevated px-3 py-1.5 active:translate-x-[1px] active:translate-y-[1px]"
+					className="flex-row items-center gap-1.5 border-2 border-border-hard bg-surface-elevated px-2.5 py-1 active:translate-x-[1px] active:translate-y-[1px]"
 				>
-					<Ionicons name="swap-vertical" size={15} color="#f5f0e8" />
+					<Ionicons name="swap-vertical" size={14} color="#f5f0e8" />
 					<Text className="font-sans-bold text-xs uppercase tracking-wider text-ink">
 						Flip
 					</Text>
 				</Pressable>
 			</View>
 
-			<View className="flex-1 justify-center gap-2.5 px-4">
-				<PlayerBanner {...topPlayer} active={false} />
-
-				<View className="items-center gap-2">
+			<View className="flex-1 items-center justify-center">
+				<View style={{ width: boardFrameWidth }} className="gap-2">
 					<EvalBar
 						evaluation={evaluation}
 						loading={loading}
-						width={evalBarWidth}
+						width={boardFrameWidth}
 					/>
+
+					<PlayerBanner {...topPlayer} active={false} />
+
 					<Board
 						fen={review.displayFen}
 						selected={null}
@@ -111,21 +111,21 @@ const ReviewScreen = () => {
 						onPieceDragStart={NOOP_BOOL}
 						onPieceDrop={NOOP_BOOL}
 					/>
+
+					<PlayerBanner {...bottomPlayer} active={false} />
+
+					<MoveHistoryBar
+						history={history}
+						viewIndex={review.viewIndex}
+						canStepBack={review.canStepBack}
+						canStepForward={review.canStepForward}
+						onSelectMove={review.goToMove}
+						onStepBack={review.stepBackward}
+						onStepForward={review.stepForward}
+						onGoToStart={review.goToStart}
+						onGoToLatest={review.goToLatest}
+					/>
 				</View>
-
-				<PlayerBanner {...bottomPlayer} active={false} />
-
-				<MoveHistoryBar
-					history={history}
-					viewIndex={review.viewIndex}
-					canStepBack={review.canStepBack}
-					canStepForward={review.canStepForward}
-					onSelectMove={review.goToMove}
-					onStepBack={review.stepBackward}
-					onStepForward={review.stepForward}
-					onGoToStart={review.goToStart}
-					onGoToLatest={review.goToLatest}
-				/>
 			</View>
 		</SafeAreaView>
 	);

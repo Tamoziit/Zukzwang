@@ -12,15 +12,15 @@ const PlayerBanner = ({
 }: PlayerInfo) => {
   return (
     <View
-      className={`flex-row items-center justify-between border-2 px-3 py-2 ${
+      className={`flex-row items-center justify-between border-2 px-2.5 py-1.5 ${
         active
           ? "border-chrome-400 bg-surface-elevated"
           : "border-border-hard bg-surface"
       }`}
     >
-      <View className="flex-1 flex-row items-center gap-3 pr-2">
+      <View className="flex-1 flex-row items-center gap-2.5 pr-2">
         <View
-          className={`h-11 w-11 overflow-hidden border-2 bg-paper ${
+          className={`h-9 w-9 overflow-hidden border-2 bg-paper ${
             active ? "border-chrome-400" : "border-border-hard"
           }`}
         >
@@ -34,7 +34,7 @@ const PlayerBanner = ({
         <View className="flex-1 justify-center">
           <Text
             numberOfLines={1}
-            className="font-serif text-xl leading-tight text-ink"
+            className="font-serif text-lg leading-tight text-ink"
           >
             {name}
           </Text>
@@ -43,7 +43,7 @@ const PlayerBanner = ({
           (PIECE_ORDER.some((type) => material.counts[type] > 0) ||
             material.advantage > 0) ? (
             <View
-              className="mt-0.5 min-h-[18px] flex-row flex-wrap items-center"
+              className="mt-0.5 min-h-[16px] flex-row flex-wrap items-center"
               style={{ marginLeft: -4 }}
             >
               {(() => {
@@ -65,9 +65,9 @@ const PlayerBanner = ({
                             PIECE_IMAGES[`${material.capturedColor}${type}`]
                           }
                           style={{
-                            width: 18,
-                            height: 18,
-                            marginLeft: idx === 0 ? 0 : -11,
+                            width: 16,
+                            height: 16,
+                            marginLeft: idx === 0 ? 0 : -10,
                           }}
                           contentFit="contain"
                         />
@@ -84,7 +84,7 @@ const PlayerBanner = ({
               )}
             </View>
           ) : (
-            <View className="mt-0.5 min-h-[18px]" />
+            <View className="mt-0.5 min-h-[16px]" />
           )}
         </View>
       </View>

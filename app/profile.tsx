@@ -33,15 +33,15 @@ const ProfileScreen = () => {
       <View className="brutal-header">
         <Pressable
           onPress={() => router.back()}
-          className="flex-row items-center gap-2 border-2 border-border-hard bg-surface-elevated px-3 py-1.5 active:translate-x-[1px] active:translate-y-[1px]"
+          className="flex-row items-center gap-1.5 border-2 border-border-hard bg-surface-elevated px-2.5 py-1 active:translate-x-[1px] active:translate-y-[1px]"
         >
-          <Ionicons name="arrow-back" size={16} color="#f5f0e8" />
+          <Ionicons name="arrow-back" size={14} color="#f5f0e8" />
           <Text className="font-sans-bold text-xs uppercase tracking-wider text-ink">
             Back
           </Text>
         </Pressable>
 
-        <Text className="font-serif text-xl uppercase tracking-[0.12em] text-ink">
+        <Text className="font-serif text-lg uppercase tracking-[0.12em] text-ink">
           Profile
         </Text>
 

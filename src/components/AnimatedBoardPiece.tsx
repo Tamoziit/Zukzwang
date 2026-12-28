@@ -1,5 +1,6 @@
 import { PIECE_IMAGES } from "@/constants/pieces";
 import { AnimatedBoardPieceProps } from "@/types";
+import { PIECE_SIZE_RATIO } from "@/utils/board.utils";
 import { Image } from "expo-image";
 import Animated, { SharedValue, useAnimatedStyle } from "react-native-reanimated";
 
@@ -31,8 +32,8 @@ const AnimatedBoardPiece = ({
 				source={PIECE_IMAGES[piece.pieceKey]}
 				transition={0}
 				style={{
-					width: sq * 0.9,
-					height: sq * 0.9,
+					width: sq * PIECE_SIZE_RATIO,
+					height: sq * PIECE_SIZE_RATIO,
 					transform: [{ rotate: rotatePieces ? "180deg" : "0deg" }],
 				}}
 				contentFit="contain"

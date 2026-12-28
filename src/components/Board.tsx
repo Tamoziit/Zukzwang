@@ -3,7 +3,7 @@ import { PIECE_IMAGES } from "@/constants/pieces";
 import { useBoardDrag } from "@/hooks/useBoardDrag";
 import { useMoveAnimation } from "@/hooks/useMoveAnimation";
 import { BoardProps } from "@/types";
-import { FILES } from "@/utils/board.utils";
+import { FILES, getBoardSize, PIECE_SIZE_RATIO } from "@/utils/board.utils";
 import { Chess, Square } from "chess.js";
 import { Image } from "expo-image";
 import { useMemo } from "react";
@@ -26,10 +26,28 @@ const Board = ({
   onPieceDrop,
 }: BoardProps) => {
   const { width } = useWindowDimensions();
-  const size = Math.floor(Math.min(maxSize ?? width - 32, 520) / 8) * 8;
+  const size = getBoardSize(width, maxSize);
   const sq = size / 8;
 
-  const rows = useMemo(() => new Chess(fen).board(), [fen]);
+  const { rows, checkedKingSquare } = useMemo(() => {
+    const game = new Chess(fen);
+    const boardRows = game.board();
+    let checkSquare: Square | null = null;
+    if (game.inCheck()) {
+      const turn = game.turn();
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const piece = boardRows[r][c];
+          if (piece && piece.type === "k" && piece.color === turn) {
+            checkSquare = piece.square;
+            break;
+          }
+        }
+        if (checkSquare) break;
+      }
+    }
+    return { rows: boardRows, checkedKingSquare: checkSquare };
+  }, [fen]);
   const ranks = useMemo(
     () => (flipped ? [...rows].reverse() : rows),
     [rows, flipped]
@@ -74,6 +92,7 @@ const Board = ({
                   const isLast =
                     lastMove?.from === name || lastMove?.to === name;
                   const isSelected = selected === name;
+                  const isChecked = checkedKingSquare === name;
                   const isDraggedOrigin = dragging?.from === name;
                   const isAnimatedTarget = hiddenSquares.has(name);
 
@@ -82,7 +101,11 @@ const Board = ({
                       key={name}
                       style={{ width: sq, height: sq }}
                       className={`items-center justify-center ${
-                        dark ? "bg-grove-600" : "bg-board-light"
+                        isChecked
+                          ? "bg-destructive"
+                          : dark
+                            ? "bg-grove-600"
+                            : "bg-board-light"
                       }`}
                     >
                     {isLast && (
@@ -108,8 +131,8 @@ const Board = ({
                         source={PIECE_IMAGES[`${cell.color}${cell.type}`]}
                         transition={0}
                         style={{
-                          width: sq * 0.9,
-                          height: sq * 0.9,
+                          width: sq * PIECE_SIZE_RATIO,
+                          height: sq * PIECE_SIZE_RATIO,
                           opacity: isDraggedOrigin || isAnimatedTarget ? 0 : 1,
                           transform: [{ rotate: rotatePieces ? "180deg" : "0deg" }],
                         }}
@@ -120,7 +143,7 @@ const Board = ({
                     {c === 0 && (
                       <Text
                         className={`pointer-events-none absolute left-1 top-0.5 font-sans-bold ${
-                          dark ? "text-board-light" : "text-grove-600"
+                          dark || isChecked ? "text-board-light" : "text-grove-600"
                         }`}
                         style={{ fontSize: Math.max(9, sq * 0.2), lineHeight: Math.max(11, sq * 0.22) }}
                       >
@@ -131,7 +154,7 @@ const Board = ({
                     {r === 7 && (
                       <Text
                         className={`pointer-events-none absolute bottom-0.5 right-1 font-sans-bold ${
-                          dark ? "text-board-light" : "text-grove-600"
+                          dark || isChecked ? "text-board-light" : "text-grove-600"
                         }`}
                         style={{ fontSize: Math.max(9, sq * 0.2), lineHeight: Math.max(11, sq * 0.22) }}
                       >

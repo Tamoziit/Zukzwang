@@ -38,7 +38,7 @@ const BrutalButton = ({
       <Pressable
         onPress={onPress}
         disabled={disabled}
-        className={`border-2 border-ink-dark px-2.5 py-3 active:translate-x-1 active:translate-y-1 ${styles.face}`}
+        className={`border-2 border-ink-dark px-2.5 py-2 active:translate-x-1 active:translate-y-1 ${styles.face}`}
       >
         <Text
           numberOfLines={1}

@@ -15,7 +15,7 @@ const NavButton = ({
             disabled={disabled}
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel}
-            className={`h-8 w-8 items-center justify-center border-2 ${highlight
+            className={`h-10 w-10 items-center justify-center border-2 ${highlight
                 ? "border-chrome-400 bg-chrome-400"
                 : "border-border bg-surface-elevated active:bg-paper"
                 }`}
@@ -23,7 +23,7 @@ const NavButton = ({
         >
             <Ionicons
                 name={icon}
-                size={15}
+                size={18}
                 color={highlight ? "#151510" : "#f5f0e8"}
             />
         </Pressable>
