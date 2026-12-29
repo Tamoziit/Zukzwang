@@ -1,8 +1,10 @@
 import Board from "@/components/Board";
 import EvalBar from "@/components/EvalBar";
 import MoveHistoryBar from "@/components/MoveHistoryBar";
+import OpeningBanner from "@/components/OpeningBanner";
 import PlayerBanner from "@/components/PlayerBanner";
 import { useReview } from "@/context/ReviewContext";
+import { useOpening } from "@/hooks/useOpening";
 import { usePositionEval } from "@/hooks/usePositionEval";
 import { useReviewGame } from "@/hooks/useReviewGame";
 import { getBoardFrameWidth } from "@/utils/board.utils";
@@ -19,12 +21,13 @@ const NOOP_BOOL = () => false;
 
 const ReviewScreen = () => {
 	const { session } = useReview();
-	const { width } = useWindowDimensions();
+	const { width, height } = useWindowDimensions();
 	const [flipped, setFlipped] = useState(session?.flipped ?? false);
 
 	const history = session?.history ?? [];
 	const review = useReviewGame(history);
 	const { evaluation, loading } = usePositionEval(review.displayFen);
+	const opening = useOpening(history, review.viewIndex);
 
 	if (!session) {
 		return (
@@ -54,7 +57,8 @@ const ReviewScreen = () => {
 		);
 	}
 
-	const boardFrameWidth = getBoardFrameWidth(width);
+	const maxBoardSize = Math.max(240, Math.min(width - 20, height - 360));
+	const boardFrameWidth = getBoardFrameWidth(width, maxBoardSize);
 
 	const isSwapped = flipped !== session.flipped;
 	const topPlayer = isSwapped ? session.players.bottom : session.players.top;
@@ -89,8 +93,8 @@ const ReviewScreen = () => {
 				</Pressable>
 			</View>
 
-			<View className="flex-1 items-center justify-center">
-				<View style={{ width: boardFrameWidth }} className="gap-2">
+			<View className="flex-1 items-center justify-center overflow-hidden">
+				<View style={{ width: boardFrameWidth }} className="gap-1.5">
 					<EvalBar
 						evaluation={evaluation}
 						loading={loading}
@@ -106,6 +110,7 @@ const ReviewScreen = () => {
 						lastMove={review.displayLastMove}
 						animateLastMove={false}
 						flipped={flipped}
+						maxSize={maxBoardSize}
 						onSquarePress={NOOP}
 						canDragSquare={NOOP_BOOL}
 						onPieceDragStart={NOOP_BOOL}
@@ -113,6 +118,8 @@ const ReviewScreen = () => {
 					/>
 
 					<PlayerBanner {...bottomPlayer} active={false} />
+
+					<OpeningBanner opening={opening} />
 
 					<MoveHistoryBar
 						history={history}

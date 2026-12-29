@@ -4,20 +4,24 @@ import Board from './Board'
 import BrutalButton from './BrutalButton'
 import Header from './Header'
 import MoveHistoryBar from './MoveHistoryBar'
+import OpeningBanner from './OpeningBanner'
 import PlayerBanner from './PlayerBanner'
+import { useOpening } from '@/hooks/useOpening'
 import { GameViewProps } from '@/types'
 import { getBoardFrameWidth } from '@/utils/board.utils'
 
 const GameView = ({ game: g, status, flipped, rotatePieces, actions, players }: GameViewProps) => {
-	const { width } = useWindowDimensions();
-	const boardFrameWidth = getBoardFrameWidth(width);
+	const { width, height } = useWindowDimensions();
+	const maxBoardSize = Math.max(240, Math.min(width - 20, height - 340));
+	const boardFrameWidth = getBoardFrameWidth(width, maxBoardSize);
+	const opening = useOpening(g.history, g.viewIndex);
 
 	return (
 		<SafeAreaView edges={["top"]} className="flex-1 bg-paper">
 			<Header />
 			
-			<View className="flex-1 items-center justify-center">
-				<View style={{ width: boardFrameWidth }} className="gap-3">
+			<View className="flex-1 items-center justify-center overflow-hidden">
+				<View style={{ width: boardFrameWidth }} className="gap-1.5">
 				{players ? (
 					<PlayerBanner {...players.top} />
 				) : (
@@ -45,6 +49,7 @@ const GameView = ({ game: g, status, flipped, rotatePieces, actions, players }: 
 					animateLastMove={g.animateLastMove}
 					flipped={flipped}
 					rotatePieces={rotatePieces}
+					maxSize={maxBoardSize}
 					onSquarePress={g.onSquarePress}
 					canDragSquare={g.canDragSquare}
 					onPieceDragStart={g.onPieceDragStart}
@@ -52,6 +57,8 @@ const GameView = ({ game: g, status, flipped, rotatePieces, actions, players }: 
 				/>
 
 				{players && <PlayerBanner {...players.bottom} />}
+
+				<OpeningBanner opening={opening} />
 
 				<MoveHistoryBar
 					history={g.history}
@@ -65,7 +72,7 @@ const GameView = ({ game: g, status, flipped, rotatePieces, actions, players }: 
 					onGoToLatest={g.goToLatest}
 				/>
 
-				<View className="flex-row items-center justify-center gap-3 pt-1">
+				<View className="flex-row items-center justify-center gap-3">
 					{actions.map((a) => (
 						<BrutalButton
 							key={a.label}

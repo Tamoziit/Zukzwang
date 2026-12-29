@@ -258,3 +258,12 @@ export type NavButtonProps = {
     highlight?: boolean;
     accessibilityLabel: string;
 };
+
+export type OpeningInfo = {
+    eco: string;
+    name: string;
+};
+
+export type OpeningBannerProps = {
+    opening: OpeningInfo | null;
+};
