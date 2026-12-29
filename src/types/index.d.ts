@@ -267,3 +267,66 @@ export type OpeningInfo = {
 export type OpeningBannerProps = {
     opening: OpeningInfo | null;
 };
+
+export type GameMode = "bot" | "pvp";
+
+export type RecordOutcome = "win" | "loss" | "draw" | "stalemate";
+
+export type RecordResultType =
+    | "checkmate"
+    | "stalemate"
+    | "repetition"
+    | "insufficient"
+    | "draw";
+
+export type GameRecordInput = {
+    mode: GameMode;
+    playerColor: Color;
+    outcome: RecordOutcome;
+    resultType: RecordResultType;
+    opponentName?: string;
+};
+
+export type OutcomeStats = {
+    total: number;
+    wins: number;
+    losses: number;
+    draws: number;
+    stalemates: number;
+    drawBreakdown: {
+        repetition: number;
+        insufficient: number;
+        other: number;
+    };
+};
+
+export type ModeRecordSummary = {
+    overall: OutcomeStats;
+    white: OutcomeStats;
+    black: OutcomeStats;
+};
+
+export type AllRecordsSummary = {
+    bot: ModeRecordSummary;
+    pvp: ModeRecordSummary;
+};
+
+export type RawRecordRow = {
+    mode: GameMode;
+    player_color: Color;
+    outcome: RecordOutcome;
+    result_type: RecordResultType;
+    count: number;
+};
+
+export type UseRecordGameResultOptions = {
+    gameResult: GameResult;
+    playerColor: Color;
+    mode: GameMode;
+    opponentName?: string;
+};
+
+export type RecordBarGraphProps = {
+    title: string;
+    stats: OutcomeStats;
+};

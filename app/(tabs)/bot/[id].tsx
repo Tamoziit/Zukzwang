@@ -3,6 +3,7 @@ import ResultModal from "@/components/ResultModal";
 import { useProfile } from "@/context/ProfileContext";
 import { useReview } from "@/context/ReviewContext";
 import useBotGame from "@/hooks/useBotGame";
+import { useRecordGameResult } from "@/hooks/useRecordGameResult";
 import { useResultModal } from "@/hooks/useResultModal";
 import { getBotById } from "@/utils/bot.utils";
 import { getAvatarSource } from "@/utils/profile.utils";
@@ -18,6 +19,13 @@ const BotGameScreen = () => {
 
   const isGameOver = b.isGameOver;
   const resultModal = useResultModal(isGameOver, b.fen);
+
+  useRecordGameResult({
+    gameResult: b.gameResult,
+    playerColor: b.humanColor,
+    mode: "bot",
+    opponentName: preset.name,
+  });
 
   const botPlayer = {
     name: preset.name,

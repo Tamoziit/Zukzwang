@@ -1,5 +1,6 @@
 import BrutalButton from "@/components/BrutalButton";
 import PressableAvatar from "@/components/profile/PressableAvatar";
+import RecordsTab from "@/components/profile/RecordsTab";
 import { AVATAR_OPTIONS } from "@/constants/avatars";
 import { useProfile } from "@/context/ProfileContext";
 import { getAvatarSource } from "@/utils/profile.utils";
@@ -20,6 +21,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 const ProfileScreen = () => {
   const { profile, updateProfile } = useProfile();
+  const [activeTab, setActiveTab] = useState<"profile" | "records">("profile");
   const [username, setUsername] = useState(profile.username);
   const [avatarId, setAvatarId] = useState(profile.avatarId);
 
@@ -48,10 +50,41 @@ const ProfileScreen = () => {
         <View className="w-16" />
       </View>
 
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        className="flex-1"
-      >
+      <View className="flex-row border-b-2 border-border-hard bg-surface">
+        {(
+          [
+            { key: "profile", label: "Profile" },
+            { key: "records", label: "Records" },
+          ] as const
+        ).map((tab) => {
+          const isSelected = activeTab === tab.key;
+          return (
+            <Pressable
+              key={tab.key}
+              onPress={() => setActiveTab(tab.key)}
+              className={`flex-1 items-center py-2.5 ${
+                isSelected ? "bg-chrome-400" : "bg-surface"
+              }`}
+            >
+              <Text
+                className={`font-sans-bold text-xs uppercase tracking-widest ${
+                  isSelected ? "text-ink-dark" : "text-ink-dim"
+                }`}
+              >
+                {tab.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {activeTab === "records" ? (
+        <RecordsTab />
+      ) : (
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          className="flex-1"
+        >
         <ScrollView
           className="flex-1 px-4"
           contentContainerStyle={{ paddingVertical: 20, gap: 20 }}
@@ -118,6 +151,7 @@ const ProfileScreen = () => {
           />
         </View>
       </KeyboardAvoidingView>
+      )}
     </SafeAreaView>
   );
 };

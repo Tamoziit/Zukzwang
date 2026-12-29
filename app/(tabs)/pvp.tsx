@@ -4,6 +4,7 @@ import { AVATAR_OPTIONS } from "@/constants/avatars";
 import { useProfile } from "@/context/ProfileContext";
 import { useReview } from "@/context/ReviewContext";
 import useChessGame from "@/hooks/useChessGame";
+import { useRecordGameResult } from "@/hooks/useRecordGameResult";
 import { useResultModal } from "@/hooks/useResultModal";
 import { pickRandomColor } from "@/utils/board.utils";
 import { getAvatarSource } from "@/utils/profile.utils";
@@ -23,14 +24,21 @@ const PvpScreen = () => {
   const { profile } = useProfile();
   const { setSession } = useReview();
   const [userColor, setUserColor] = useState<Color>(() => pickRandomColor());
-  const [flipped, setFlipped] = useState(() => userColor === "b");
+  const [flipped, setFlipped] = useState(false);
   const [opponentAvatar] = useState(() => pickOpponentAvatar(profile.avatarId));
   const resultModal = useResultModal(g.isGameOver, g.fen);
+
+  useRecordGameResult({
+    gameResult: g.gameResult,
+    playerColor: userColor,
+    mode: "pvp",
+    opponentName: "Player 2",
+  });
 
   const handleNewGame = () => {
     const nextColor = pickRandomColor();
     setUserColor(nextColor);
-    setFlipped(nextColor === "b");
+    setFlipped(false);
     g.reset();
   };
 
@@ -83,7 +91,7 @@ const PvpScreen = () => {
       <GameView
         game={g}
         flipped={flipped}
-        rotatePieces={g.turn === "b"}
+        rotatePieces={flipped ? g.turn === "w" : g.turn === "b"}
         players={players}
         actions={[
           { label: "Undo", onPress: () => g.undo(), variant: "chrome" },
